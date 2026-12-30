@@ -54,6 +54,8 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `apps/web/src/features/notes/MakeNotesModal.test.tsx` | jsdom | 5 | Conditional offline banner, custom prompt trim/submit, generating guards, reset |
 | `apps/web/src/features/notes/parseMarkdown.test.ts` | node | 3 | Single-line fences, blank-line-less tables, prose `|` + `---` guard |
 | `apps/web/src/components/SettingsModal.test.tsx` | jsdom | 4 | Tab/modal state, mocked API status/save/select payloads, quota & `.env` guards |
+| `apps/web/src/lib/format.test.ts` | node | 29 | File size formatting, date formatting and invalid date fallback, ID prefix and uniqueness, file badges, case-insensitive extensions, unknown extension fallback |
+
 
 ## CI Workflow
 
