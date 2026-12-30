@@ -27,7 +27,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `src/__tests__/lib/embedder.test.ts` | 2 | Deterministic L2-normalized local hash embeddings |
 | `src/__tests__/lib/env.test.ts` | 3 | `.env` load precedence (`process.env` > `apps/api/.env` > root `../../.env`) |
 | `src/__tests__/lib/errorHandler.test.ts` | 7 | `headersSent` guard, `MulterError` (`413`/`400`), `4xx` passthrough, `5xx` redaction |
-| `src/__tests__/lib/extractor.test.ts` | 7 | Supported extensions, Markdown/TXT/PPTX parsing (incl. self-closing XML), legacy `.ppt` rejection, PDF cleanup |
+| `src/__tests__/lib/extractor.test.ts` | 10 | Supported extensions, Markdown/TXT/PPTX parsing (incl. self-closing XML), legacy `.ppt` rejection, PDF cleanup and OCR fallback |
 | `src/__tests__/lib/geminiHierarchy.test.ts` | 4 | JSON fence/trailing-comma extraction and multi-doc page snippet scoping |
 | `src/__tests__/lib/groqClient.test.ts` | 2 | Caller `maxTokens` forwarding and `finish_reason: 'length'` truncation handling |
 | `src/__tests__/lib/hierarchy.test.ts` | 3 | Multi-level heading graph, noise filtering, duplicate sibling stack, grouping fallback |

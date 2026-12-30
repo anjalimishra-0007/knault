@@ -19,3 +19,17 @@ Loaded in `apps/api/src/config/env.ts` (`apps/api/.env` first, then root `../../
 | `GEMINI_API_KEY` | API | `""` | Optional Google Gemini API key | `apps/api/src/config/env.ts:9` |
 | `GEMINI_MODEL` | API | `gemini-3.5-flash-lite` | Default Gemini model | `apps/api/src/config/env.ts:39` |
 | `VITE_OFFLINE_DESKTOP` | Web | unset | Set to `true` to bypass web auth/landing for desktop builds | `apps/web/src/config/appMode.ts` |
+| `ENABLE_OCR` | API | `false` | Set to `true` to recognize English text on PDF pages with no embedded text | `apps/api/src/config/env.ts` |
+
+### Scanned PDFs
+
+Install Poppler (`pdftoppm`) and Tesseract with the English (`eng`) trained data on
+the machine or container running the API. Both commands must be on its `PATH`.
+Then set `ENABLE_OCR=true` and restart the API. The default container and desktop
+packages do not bundle these tools.
+
+PDF pages with embedded text keep their usual extraction path. Empty pages
+are processed in order with their original page numbers. Rendering and
+recognition run locally, each with a 30-second limit. A failed OCR step
+reports the page number. With OCR disabled, a fully scanned PDF reports how
+to enable it.

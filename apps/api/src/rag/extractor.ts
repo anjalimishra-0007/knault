@@ -1,5 +1,7 @@
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
+import { env } from '../config/env.js';
+import { recognizePdfPage } from './pdfOcr.js';
 import type { ExtractedLine, ExtractedPage } from './types.js';
 
 interface PdfTextItem {
@@ -112,8 +114,12 @@ function splitLinesIntoPages(
  * Extracts text page-by-page from a PDF buffer using PDF.js.
  * Preserves visual line breaks and approximate font sizes so the
  * heading-based hierarchy builder can detect Units, Topics, and Subtopics.
+ * When enabled, OCR runs only on pages with no usable embedded text.
  */
-export async function extractPdfPages(fileBuffer: Buffer): Promise<ExtractedPage[]> {
+export async function extractPdfPages(
+  fileBuffer: Buffer,
+  ocr: typeof recognizePdfPage | null = env.enableOcr ? recognizePdfPage : null,
+): Promise<ExtractedPage[]> {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const loadingTask = pdfjs.getDocument({
     data: new Uint8Array(fileBuffer),
@@ -174,6 +180,21 @@ export async function extractPdfPages(fileBuffer: Buffer): Promise<ExtractedPage
           }
         }
 
+        if (ocr && lines.length === 0) {
+          console.info(`[PDF OCR] Recognizing page ${pageNumber} of ${pdfDocument.numPages}`);
+          let recognized: string;
+          try {
+            recognized = await ocr(fileBuffer, pageNumber);
+          } catch (error) {
+            const message = error instanceof Error ? error.message : 'The OCR engine returned an error.';
+            throw new Error(`PDF OCR failed on page ${pageNumber}: ${message}`, { cause: error });
+          }
+          for (const line of recognized.split(/\r?\n/)) {
+            const text = line.trim();
+            if (text) lines.push({ text, fontSize: 10, pageNumber });
+          }
+        }
+
         pages.push({
           pageNumber,
           text: lines.map((line) => line.text).join('\n'),
@@ -184,6 +205,11 @@ export async function extractPdfPages(fileBuffer: Buffer): Promise<ExtractedPage
       }
     }
 
+    if (!pages.some((page) => page.lines.length > 0)) {
+      throw new Error(ocr
+        ? 'PDF OCR did not recognize any text.'
+        : 'This PDF has no extractable text. Set ENABLE_OCR=true and install Poppler and Tesseract to process scanned pages.');
+    }
     return pages;
   } finally {
     await pdfDocument?.cleanup().catch(() => {});
