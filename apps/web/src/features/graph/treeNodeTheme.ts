@@ -14,6 +14,22 @@ export const POPOVER_NOTE_COLORS: Record<StickyNoteColor, string> = {
     'bg-purple-100/98 dark:bg-[#2d2142] border-purple-400/70 dark:border-purple-400/50 text-purple-950 dark:text-purple-100',
 };
 
+/**
+ * The shades the Tailwind classes above render, as plain hex for the canvas-based exports (PNG and the
+ * standalone HTML), which cannot use classes. Light values mirror *-50 / *-400 / *-950 / *-100; dark fills
+ * are the *-950 shade composited over the dark canvas, tuned by eye. Text: the box's own text colour.
+ */
+export interface NodeColorShades {
+  lightBg: string;
+  lightBorder: string;
+  lightText: string;
+  darkBg: string;
+  darkBorder: string;
+  darkText: string;
+  /** The completed box's fill, bg-*-600 in both themes. */
+  accent: string;
+}
+
 export interface NodeColorTheme {
   box: string;
   completedBox: string;
@@ -21,6 +37,7 @@ export interface NodeColorTheme {
   pill: string;
   edge: string;
   minimap: string;
+  shades: NodeColorShades;
 }
 
 export const NODE_COLOR_PALETTE: NodeColorTheme[] = [
@@ -31,6 +48,15 @@ export const NODE_COLOR_PALETTE: NodeColorTheme[] = [
     pill: 'border-emerald-400/45 dark:border-emerald-400/40 text-emerald-700 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900',
     edge: '#10b981',
     minimap: '#10b981',
+    shades: {
+      lightBg: '#ecfdf5',
+      lightBorder: '#34d399',
+      lightText: '#022c22',
+      darkBg: '#0f2f26',
+      darkBorder: '#34d399',
+      darkText: '#d1fae5',
+      accent: '#059669',
+    },
   },
   {
     box: 'border-blue-400/40 dark:border-blue-400/35 bg-blue-50/90 dark:bg-blue-950/60 text-blue-950 dark:text-blue-100',
@@ -39,6 +65,15 @@ export const NODE_COLOR_PALETTE: NodeColorTheme[] = [
     pill: 'border-blue-400/45 dark:border-blue-400/40 text-blue-700 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900',
     edge: '#3b82f6',
     minimap: '#3b82f6',
+    shades: {
+      lightBg: '#eff6ff',
+      lightBorder: '#60a5fa',
+      lightText: '#172554',
+      darkBg: '#172554',
+      darkBorder: '#60a5fa',
+      darkText: '#dbeafe',
+      accent: '#2563eb',
+    },
   },
   {
     box: 'border-amber-400/45 dark:border-amber-400/35 bg-amber-50/95 dark:bg-amber-950/55 text-amber-950 dark:text-amber-100',
@@ -47,6 +82,15 @@ export const NODE_COLOR_PALETTE: NodeColorTheme[] = [
     pill: 'border-amber-400/50 dark:border-amber-400/40 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900',
     edge: '#f59e0b',
     minimap: '#f59e0b',
+    shades: {
+      lightBg: '#fffbeb',
+      lightBorder: '#fbbf24',
+      lightText: '#451a03',
+      darkBg: '#3b2508',
+      darkBorder: '#fbbf24',
+      darkText: '#fef3c7',
+      accent: '#d97706',
+    },
   },
   {
     box: 'border-rose-400/40 dark:border-rose-400/35 bg-rose-50/90 dark:bg-rose-950/60 text-rose-950 dark:text-rose-100',
@@ -55,6 +99,15 @@ export const NODE_COLOR_PALETTE: NodeColorTheme[] = [
     pill: 'border-rose-400/45 dark:border-rose-400/40 text-rose-700 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900',
     edge: '#f43f5e',
     minimap: '#f43f5e',
+    shades: {
+      lightBg: '#fff1f2',
+      lightBorder: '#fb7185',
+      lightText: '#4c0519',
+      darkBg: '#3f1228',
+      darkBorder: '#fb7185',
+      darkText: '#ffe4e6',
+      accent: '#e11d48',
+    },
   },
   {
     box: 'border-purple-400/40 dark:border-purple-400/35 bg-purple-50/90 dark:bg-purple-950/60 text-purple-950 dark:text-purple-100',
@@ -63,6 +116,15 @@ export const NODE_COLOR_PALETTE: NodeColorTheme[] = [
     pill: 'border-purple-400/45 dark:border-purple-400/40 text-purple-700 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-900',
     edge: '#a855f7',
     minimap: '#a855f7',
+    shades: {
+      lightBg: '#faf5ff',
+      lightBorder: '#c084fc',
+      lightText: '#3b0764',
+      darkBg: '#2d2142',
+      darkBorder: '#c084fc',
+      darkText: '#f3e8ff',
+      accent: '#9333ea',
+    },
   },
   {
     box: 'border-cyan-400/40 dark:border-cyan-400/35 bg-cyan-50/90 dark:bg-cyan-950/60 text-cyan-950 dark:text-cyan-100',
@@ -71,6 +133,15 @@ export const NODE_COLOR_PALETTE: NodeColorTheme[] = [
     pill: 'border-cyan-400/45 dark:border-cyan-400/40 text-cyan-700 dark:text-cyan-200 hover:bg-cyan-100 dark:hover:bg-cyan-900',
     edge: '#06b6d4',
     minimap: '#06b6d4',
+    shades: {
+      lightBg: '#ecfeff',
+      lightBorder: '#22d3ee',
+      lightText: '#083344',
+      darkBg: '#0c2e38',
+      darkBorder: '#22d3ee',
+      darkText: '#cffafe',
+      accent: '#0891b2',
+    },
   },
   {
     box: 'border-orange-400/40 dark:border-orange-400/35 bg-orange-50/90 dark:bg-orange-950/60 text-orange-950 dark:text-orange-100',
@@ -79,6 +150,15 @@ export const NODE_COLOR_PALETTE: NodeColorTheme[] = [
     pill: 'border-orange-400/45 dark:border-orange-400/40 text-orange-800 dark:text-orange-200 hover:bg-orange-100 dark:hover:bg-orange-900',
     edge: '#f97316',
     minimap: '#f97316',
+    shades: {
+      lightBg: '#fff7ed',
+      lightBorder: '#fb923c',
+      lightText: '#431407',
+      darkBg: '#3a2412',
+      darkBorder: '#fb923c',
+      darkText: '#ffedd5',
+      accent: '#ea580c',
+    },
   },
   {
     box: 'border-pink-400/40 dark:border-pink-400/35 bg-pink-50/90 dark:bg-pink-950/60 text-pink-950 dark:text-pink-100',
@@ -87,6 +167,15 @@ export const NODE_COLOR_PALETTE: NodeColorTheme[] = [
     pill: 'border-pink-400/45 dark:border-pink-400/40 text-pink-700 dark:text-pink-200 hover:bg-pink-100 dark:hover:bg-pink-900',
     edge: '#ec4899',
     minimap: '#ec4899',
+    shades: {
+      lightBg: '#fdf2f8',
+      lightBorder: '#f472b6',
+      lightText: '#500724',
+      darkBg: '#3c2032',
+      darkBorder: '#f472b6',
+      darkText: '#fce7f3',
+      accent: '#db2777',
+    },
   },
   {
     box: 'border-teal-400/40 dark:border-teal-400/35 bg-teal-50/90 dark:bg-teal-950/60 text-teal-950 dark:text-teal-100',
@@ -95,6 +184,15 @@ export const NODE_COLOR_PALETTE: NodeColorTheme[] = [
     pill: 'border-teal-400/45 dark:border-teal-400/40 text-teal-700 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900',
     edge: '#14b8a6',
     minimap: '#14b8a6',
+    shades: {
+      lightBg: '#f0fdfa',
+      lightBorder: '#2dd4bf',
+      lightText: '#042f2e',
+      darkBg: '#0f2f2d',
+      darkBorder: '#2dd4bf',
+      darkText: '#ccfbf1',
+      accent: '#0d9488',
+    },
   },
   {
     box: 'border-lime-500/35 dark:border-lime-400/35 bg-lime-50/90 dark:bg-lime-950/55 text-lime-950 dark:text-lime-100',
@@ -103,6 +201,15 @@ export const NODE_COLOR_PALETTE: NodeColorTheme[] = [
     pill: 'border-lime-500/40 dark:border-lime-400/40 text-lime-800 dark:text-lime-200 hover:bg-lime-100 dark:hover:bg-lime-900',
     edge: '#84cc16',
     minimap: '#84cc16',
+    shades: {
+      lightBg: '#f7fee7',
+      lightBorder: '#84cc16',
+      lightText: '#1a2e05',
+      darkBg: '#24330a',
+      darkBorder: '#84cc16',
+      darkText: '#ecfccb',
+      accent: '#65a30d',
+    },
   },
 ];
 
@@ -113,7 +220,39 @@ export const ROOT_NODE_COLOR: NodeColorTheme = {
   pill: 'border-[#4b72a3]/55 dark:border-[#4b72a3]/50 text-sky-900 dark:text-sky-100 hover:bg-sky-50 dark:hover:bg-slate-800',
   edge: '#3b5980',
   minimap: '#263b56',
+  // The root box stays dark in both themes, so its fill is darkBg everywhere; the border uses accent.
+  shades: {
+    lightBg: '#26384d',
+    lightBorder: '#4c6582',
+    lightText: '#f0f6fc',
+    darkBg: '#26384d',
+    darkBorder: '#4c6582',
+    darkText: '#f0f6fc',
+    accent: '#4c6582',
+  },
 };
+
+/** A palette entry as the standalone HTML export's script consumes it: plain hex, no Tailwind classes. */
+export interface ExportPaletteEntry {
+  lBg: string;
+  lBd: string;
+  lTx: string;
+  dBg: string;
+  dBd: string;
+  dTx: string;
+  edge: string;
+}
+
+/** The HTML export embeds this so its nodes and edges follow the same palette as the canvas and the PNG. */
+export const EXPORT_PALETTE: ExportPaletteEntry[] = NODE_COLOR_PALETTE.map((theme) => ({
+  lBg: theme.shades.lightBg,
+  lBd: theme.shades.lightBorder,
+  lTx: theme.shades.lightText,
+  dBg: theme.shades.darkBg,
+  dBd: theme.shades.darkBorder,
+  dTx: theme.shades.darkText,
+  edge: theme.edge,
+}));
 
 export interface TreeNodeData extends Record<string, unknown> {
   label: string;

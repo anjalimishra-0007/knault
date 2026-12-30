@@ -2,23 +2,7 @@ import type { Edge } from '@xyflow/react';
 import type { KnowledgeGraph, KnowledgeNode } from '@knowledge-vault/shared';
 import type { FlowTreeNode } from './TreeNode';
 import { getNodeSlotHeight, getNodeWidth } from './graphLayout';
-
-const PNG_LEVEL_COLORS = [
-  { lightBg: '#ecfdf5', lightBorder: '#34d399', darkBg: '#0f2f26', darkBorder: '#34d399', accent: '#059669' }, // Emerald
-  { lightBg: '#eff6ff', lightBorder: '#60a5fa', darkBg: '#172554', darkBorder: '#60a5fa', accent: '#2563eb' }, // Blue
-  { lightBg: '#fffbeb', lightBorder: '#fbbf24', darkBg: '#3b2508', darkBorder: '#fbbf24', accent: '#d97706' }, // Amber
-  { lightBg: '#fdf2f8', lightBorder: '#f472b6', darkBg: '#3f1228', darkBorder: '#f472b6', accent: '#db2777' }, // Pink
-  { lightBg: '#f5f3ff', lightBorder: '#a78bfa', darkBg: '#251548', darkBorder: '#a78bfa', accent: '#7c3aed' }, // Violet
-  { lightBg: '#ecfeff', lightBorder: '#22d3ee', darkBg: '#0c2e38', darkBorder: '#22d3ee', accent: '#0891b2' }, // Cyan
-];
-
-const PNG_ROOT_COLOR = {
-  lightBg: '#26384d',
-  lightBorder: '#4c6582',
-  darkBg: '#26384d',
-  darkBorder: '#4c6582',
-  accent: '#4c6582',
-};
+import { EXPORT_PALETTE, getNodeColorTheme } from './treeNodeTheme';
 
 function slugifyName(name: string): string {
   return (
@@ -189,9 +173,9 @@ export function exportGraphAsPng(
     const nx = x + ox;
     const ny = y + oy;
     const isRoot = node.data.depth === 0;
-    const palette = isRoot
-      ? PNG_ROOT_COLOR
-      : PNG_LEVEL_COLORS[(node.data.depth - 1) % PNG_LEVEL_COLORS.length];
+    // The canvas colours a node by its depth (graphLayout hands depth - 1 to the palette), so reuse the same
+    // lookup here: a box and the edge into it then always land on the same palette entry (#4).
+    const palette = getNodeColorTheme(node.data.depth, node.data.colorIndex).shades;
 
     const fill = isRoot
       ? palette.darkBg
@@ -483,14 +467,7 @@ export function exportGraphAsHtml(graph: KnowledgeGraph): void {
   </main>
   <script>
     const DATA = ${safePayload};
-    const PALETTE = [
-      { lBg: '#ecfdf5', lBd: '#34d399', lTx: '#064e3b', dBg: '#0f2f26', dBd: '#34d399', dTx: '#d1fae5', edge: '#10b981' },
-      { lBg: '#eff6ff', lBd: '#60a5fa', lTx: '#1e3a8a', dBg: '#172554', dBd: '#60a5fa', dTx: '#dbeafe', edge: '#3b82f6' },
-      { lBg: '#fffbeb', lBd: '#fbbf24', lTx: '#78350f', dBg: '#3b2508', dBd: '#fbbf24', dTx: '#fef3c7', edge: '#f59e0b' },
-      { lBg: '#fdf2f8', lBd: '#f472b6', lTx: '#831843', dBg: '#3f1228', dBd: '#f472b6', dTx: '#fce7f3', edge: '#ec4899' },
-      { lBg: '#f5f3ff', lBd: '#a78bfa', lTx: '#4c1d95', dBg: '#251548', dBd: '#a78bfa', dTx: '#ede9fe', edge: '#8b5cf6' },
-      { lBg: '#ecfeff', lBd: '#22d3ee', lTx: '#164e63', dBg: '#0c2e38', dBd: '#22d3ee', dTx: '#cffafe', edge: '#06b6d4' },
-    ];
+    const PALETTE = ${JSON.stringify(EXPORT_PALETTE)};
 
     const byId = new Map(DATA.nodes.map(n => [n.id, n]));
     const childrenMap = new Map();
