@@ -39,6 +39,30 @@ Compact repository rules for fast, low-token AI-assisted development.
 | `pnpm build:desktop:mac` | Build & package macOS `.dmg` and `.zip` (run on macOS or GitHub Actions) |
 | `pnpm build:desktop:linux` | Build & package Linux `.AppImage` and `.deb` (run on Linux or GitHub Actions) |
 
+## Scope & Protected Areas (Strict)
+
+Apply these guardrails on **every** task, feature, bug fix, and AI-assisted edit:
+
+- **Minimal diff only:** Change only the exact files and lines needed for the requested task/issue. If asked to add a button, add that button — do **not** refactor neighbors, reformat untouched lines, rename symbols, tweak unrelated copy, or add/upgrade dependencies.
+- **Preserve existing behavior:** Do not remove or silently alter working features, keyboard shortcuts, props, API contracts, error shapes, or offline fallbacks unless explicitly requested.
+- **No drive-by changes to protected areas** unless the task/issue explicitly names them:
+
+| Protected Path | Why it is locked |
+| --- | --- |
+| `apps/web/src/styles/` | Theme tokens, light/dark colors, and React Flow CSS overrides |
+| `apps/web/src/components/` | Shared chrome (`Navbar`, `Sidebar`, `SettingsModal`, `ConfirmDeleteModal`, `Logo`) |
+| `apps/web/src/layouts/` | App shell and global keyboard shortcuts (`AppLayout.tsx`) |
+| `apps/web/src/features/graph/treeNodeTheme.ts` | Canonical graph color palette shared by canvas and exports |
+| `packages/shared/src/` | Cross-package TypeScript contracts (`api`, `web`, `desktop`) |
+| `.github/workflows/`, `apps/desktop/` | CI/CD pipelines, release builds, and Electron packaging |
+| `.env*`, `apps/api/data/` | Secrets and local user vault data (never read/print/commit secrets) |
+
+- **Reuse existing patterns:** Follow existing CSS variables, Tailwind classes, hooks, and helpers instead of inventing parallel styles or duplicate utilities.
+- **Verify every change:**
+  1. Run `git diff --stat` and confirm every modified file belongs strictly to the task.
+  2. Add or update unit tests when changing logic or fixing a bug.
+  3. Run `pnpm verify` and `pnpm --filter @knowledge-vault/web lint` before finishing or opening a PR.
+
 ## Search & Read Rule (Low-Token)
 
 - **Prefer `git grep -n "<symbol>"` and `git ls-files`** over directory walks (skips `node_modules/`, `dist/`, `data/`, `release/`).
@@ -47,7 +71,8 @@ Compact repository rules for fast, low-token AI-assisted development.
 
 ## Code Comment Rule
 
-- Explain **why**, not **what**: document non-obvious invariants, API limits, platform quirks, or workarounds.
+- **New or changed functionality:** Add/update a concise 2–3 line doc comment (JSDoc) above any new or modified exported function, hook, route handler, or non-obvious helper stating what it does, what it returns, and any key edge case. Skip trivial one-liners and self-explanatory JSX so diffs stay clean.
+- **Explain why, not what:** Inside function bodies, document non-obvious invariants, API limits, platform quirks, or workarounds.
 - Reference issue/PR numbers (e.g., `#12`) when a rule prevents a past bug.
 
 ## Commit Convention (Conventional Commits)

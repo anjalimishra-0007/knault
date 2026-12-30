@@ -1,0 +1,12 @@
+# Require maintainer review when PRs touch protected theme, layout chrome,
+# shared contracts, CI/CD workflows, desktop packaging, or agent rules.
+
+/apps/web/src/styles/                        @mohdaffan01
+/apps/web/src/components/                    @mohdaffan01
+/apps/web/src/layouts/                       @mohdaffan01
+/apps/web/src/features/graph/treeNodeTheme.ts @mohdaffan01
+/packages/shared/src/                        @mohdaffan01
+/apps/desktop/                               @mohdaffan01
+/.github/                                    @mohdaffan01
+/AGENTS.md                                   @mohdaffan01
+/CLAUDE.md                                   @mohdaffan01

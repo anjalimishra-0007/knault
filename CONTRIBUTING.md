@@ -133,6 +133,18 @@ pnpm --filter @knowledge-vault/web build
 
 ---
 
+## Scope & Protected Areas
+
+Whether editing by hand or with an AI coding agent, keep every PR surgical so existing working behavior never breaks:
+
+- **Minimal diff only:** Touch only the exact files and lines required for your assigned issue. Do not refactor unrelated code, reformat untouched files, or alter dependencies unless the issue asks for it.
+- **Preserve existing UI & behavior:** Do not change existing theme colors (`apps/web/src/styles/`), graph color palettes (`treeNodeTheme.ts`), shared layout chrome (`Navbar`, `Sidebar`, `AppLayout`, `SettingsModal`, `Logo`), global shortcuts, or API contracts (`packages/shared/src/`) unless explicitly requested in the issue.
+- **Document non-trivial changes:** Add or update a brief 2–3 line doc comment above any new or changed exported function, hook, route handler, or helper explaining what it does and what it returns (skip trivial one-liners).
+- **Check your diff:** Run `git diff --stat` before opening a PR to confirm no unrelated files were modified.
+- **Test what you touch:** Add or update unit tests for new logic or bug fixes, and verify everything passes with `pnpm verify` and `pnpm --filter @knowledge-vault/web lint`.
+
+---
+
 ## How to Submit a Pull Request
 
 > **Before you start:** Please comment on the issue and wait to be assigned before opening a Pull Request so multiple contributors don't duplicate the same work.
