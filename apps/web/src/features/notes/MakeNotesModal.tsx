@@ -35,7 +35,7 @@ const STYLE_OPTIONS: Array<{
     desc: 'No AI · Instant',
   },
 ];
-
+const MAX_CUSTOM_PROMPT_LENGTH = 2000;
 export function MakeNotesModal({
   isOpen,
   nodeLabel,
@@ -45,7 +45,9 @@ export function MakeNotesModal({
 }: MakeNotesModalProps) {
   const [style, setStyle] = useState<NoteStyle>('medium');
   const [customPrompt, setCustomPrompt] = useState('');
-
+  const trimmedPrompt = customPrompt.trim();
+  const promptLength = trimmedPrompt.length;
+  const isPromptOverLimit = promptLength > MAX_CUSTOM_PROMPT_LENGTH;
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -159,10 +161,34 @@ export function MakeNotesModal({
                 onChange={(e) => setCustomPrompt(e.target.value)}
                 placeholder="e.g., Explain simply, compare types in a table, highlight key examples..."
                 className="w-full resize-none rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                aria-invalid={isPromptOverLimit}
+                aria-describedby="make-notes-prompt-counter"
               />
-              <p className="mt-1 text-[11px] text-slate-500">
-                AI will still stay strictly grounded in your uploaded PDF content.
-              </p>
+              <div className="mt-1 flex items-start justify-between gap-2">
+                <p className="text-[11px] text-slate-500">
+                  AI will still stay strictly grounded in your uploaded PDF content.
+                </p>
+
+                <span
+                  id="make-notes-prompt-counter"
+                  className={`shrink-0 text-[11px] ${
+                    isPromptOverLimit
+                      ? 'font-medium text-red-600 dark:text-red-400'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {promptLength} / {MAX_CUSTOM_PROMPT_LENGTH}
+                </span>
+              </div>
+
+              {isPromptOverLimit && (
+                <p
+                  role="alert"
+                  className="mt-1 text-[11px] text-red-600 dark:text-red-400"
+                >
+                  Custom prompt must be at most {MAX_CUSTOM_PROMPT_LENGTH} characters.
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -179,9 +205,12 @@ export function MakeNotesModal({
           </button>
           <button
             type="button"
-            disabled={isGenerating}
+            disabled={isGenerating || (style !== 'direct' && isPromptOverLimit)}
             onClick={() =>
-              onConfirm({ style, customPrompt: customPrompt.trim() })
+              onConfirm({
+                style,
+                customPrompt: style === 'direct' ? '' : trimmedPrompt,
+              })
             }
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
           >

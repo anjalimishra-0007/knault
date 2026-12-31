@@ -218,4 +218,141 @@ describe('MakeNotesModal', () => {
 
     expect(onConfirm).toHaveBeenCalledWith({ style: 'medium', customPrompt: '' });
   });
+  it('updates the character counter as the user types', () => {
+    act(() => {
+      root.render(
+        <MakeNotesModal
+          isOpen={true}
+          nodeLabel="Binary Trees"
+          isGenerating={false}
+          onClose={vi.fn()}
+          onConfirm={vi.fn()}
+        />,
+      );
+    });
+
+    const textarea = container.querySelector<HTMLTextAreaElement>(
+      '#make-notes-prompt',
+    );
+    const counter = container.querySelector('#make-notes-prompt-counter');
+
+    expect(counter?.textContent).toBe('0 / 2000');
+
+    act(() => {
+      setValue(textarea!, 'Hello');
+    });
+
+    expect(counter?.textContent).toBe('5 / 2000');
+
+    act(() => {
+      setValue(textarea!, '  Hello World  ');
+    });
+
+    expect(counter?.textContent).toBe('11 / 2000');
+
+    act(() => {
+      setValue(textarea!, '');
+    });
+
+    expect(counter?.textContent).toBe('0 / 2000');
+  });
+  // character limit validation
+  it('prevents over-limit submissions and allows prompts at the trimmed character limit', () => {
+    const onConfirm = vi.fn();
+
+    act(() => {
+      root.render(
+        <MakeNotesModal
+          isOpen={true}
+          nodeLabel="Operating Systems"
+          isGenerating={false}
+          onClose={vi.fn()}
+          onConfirm={onConfirm}
+        />,
+      );
+    });
+
+    const textarea = container.querySelector<HTMLTextAreaElement>(
+      '#make-notes-prompt',
+    );
+    const counter = container.querySelector('#make-notes-prompt-counter');
+    const submitBtn = findButton(container, 'Generate & Download .md');
+
+    act(() => {
+      setValue(textarea!, 'a'.repeat(2001));
+    });
+
+    expect(counter?.textContent).toBe('2001 / 2000');
+    expect(textarea?.getAttribute('aria-invalid')).toBe('true');
+    expect(submitBtn.disabled).toBe(true);
+    expect(container.querySelector('[role="alert"]')?.textContent)
+      .toContain('Custom prompt must be at most 2000 characters.');
+
+    act(() => {
+      submitBtn.click();
+    });
+
+    expect(onConfirm).not.toHaveBeenCalled();
+
+    act(() => {
+      setValue(textarea!, `  ${'a'.repeat(2000)}  `);
+    });
+
+    expect(counter?.textContent).toBe('2000 / 2000');
+    expect(textarea?.getAttribute('aria-invalid')).toBe('false');
+    expect(submitBtn.disabled).toBe(false);
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+
+    act(() => {
+      submitBtn.click();
+    });
+
+    expect(onConfirm).toHaveBeenCalledWith({
+      style: 'medium',
+      customPrompt: 'a'.repeat(2000),
+    });
+  });
+  // Direct mode with an over-limit prompt
+  it('allows Direct mode without submitting a hidden over-limit prompt', () => {
+    const onConfirm = vi.fn();
+
+    act(() => {
+      root.render(
+        <MakeNotesModal
+          isOpen={true}
+          nodeLabel="Database Systems"
+          isGenerating={false}
+          onClose={vi.fn()}
+          onConfirm={onConfirm}
+        />,
+      );
+    });
+
+    const textarea = container.querySelector<HTMLTextAreaElement>(
+      '#make-notes-prompt',
+    );
+    const submitBtn = findButton(container, 'Generate & Download .md');
+
+    act(() => {
+      setValue(textarea!, 'a'.repeat(2001));
+    });
+
+    expect(submitBtn.disabled).toBe(true);
+
+    act(() => {
+      findButton(container, 'Direct').click();
+    });
+
+    expect(container.querySelector('#make-notes-prompt-counter')).toBeNull();
+    expect(submitBtn.disabled).toBe(false);
+
+    act(() => {
+      submitBtn.click();
+    });
+
+    expect(onConfirm).toHaveBeenCalledWith({
+      style: 'direct',
+      customPrompt: '',
+    });
+  });
 });
