@@ -51,6 +51,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `apps/web/src/features/graph/StickyNoteComposer.test.tsx` | jsdom | 3 | Empty guard, color selection, trimmed submit, `Ctrl+Enter` & saving state |
 | `apps/web/src/features/auth/useAuthSession.test.tsx` | jsdom | 2 | `localStorage` restore/corruption handling, email/Google login, logout |
 | `apps/web/src/features/auth/AuthPage.test.tsx` | jsdom | 3 | Mode toggle, password visibility, validation, submit/Google/forgot handlers |
+| `apps/web/src/features/notes/CreatedNotesView.test.tsx` | jsdom | 1 | Combined title, folder and style search, unique options and reset |
 | `apps/web/src/features/notes/MakeNotesModal.test.tsx` | jsdom | 5 | Conditional offline banner, custom prompt trim/submit, generating guards, reset |
 | `apps/web/src/features/notes/parseMarkdown.test.ts` | node | 3 | Single-line fences, blank-line-less tables, prose `|` + `---` guard |
 | `apps/web/src/components/SettingsModal.test.tsx` | jsdom | 4 | Tab/modal state, mocked API status/save/select payloads, quota & `.env` guards |
