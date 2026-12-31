@@ -19,6 +19,9 @@ export function CreatedNotesView({
 }: CreatedNotesViewProps) {
   const [showRaw, setShowRaw] = useState(false);
 
+  const [query, setQuery] = useState('');
+  const [folder, setFolder] = useState('');
+
   useEffect(() => {
     setShowRaw(false);
   }, [selectedNoteId]);
@@ -109,6 +112,18 @@ export function CreatedNotesView({
     );
   }
 
+  const folders = [...new Set(notes.map((note) => note.folderName))].sort();
+  const currentFolder = folders.includes(folder) ? folder : '';
+  const search = query.trim().toLowerCase();
+  const filteredNotes = notes.filter(
+    (note) =>
+      (!currentFolder || currentFolder === note.folderName) &&
+      [note.title, note.folderName, note.style].some((field) =>
+        field?.toLowerCase().includes(search),
+      ),
+  );
+  const fieldClass = 'min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus-visible:outline-indigo-500';
+
   return (
     <div className="space-y-6">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-5">
@@ -120,6 +135,29 @@ export function CreatedNotesView({
         </p>
       </div>
 
+      {notes.length > 0 && (
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <input
+            type="search"
+            aria-label="Search notes by title, folder or style"
+            placeholder="Search by title, folder or style"
+            className={fieldClass + ' flex-1'}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <select
+            aria-label="Filter notes by folder"
+            className={fieldClass + ' sm:max-w-xs'}
+            value={currentFolder}
+            onChange={(event) => setFolder(event.target.value)}
+          >
+            <option value="">All folders</option>
+            {folders.map((name) => (
+              <option key={name} value={name}>{name}</option>
+            ))}
+          </select>
+        </div>
+      )}
       {notes.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-14 text-center">
           <h2 className="text-base font-medium text-slate-800 dark:text-slate-200">
@@ -131,9 +169,23 @@ export function CreatedNotesView({
             to generate and download a Markdown (.md) note.
           </p>
         </div>
+      ) : filteredNotes.length === 0 ? (
+        <div className="py-12 text-center text-slate-600 dark:text-slate-300">
+          <p role="status">No notes match these filters.</p>
+          <button
+            type="button"
+            className="mt-3 text-indigo-600 dark:text-indigo-400 underline"
+            onClick={() => {
+              setQuery('');
+              setFolder('');
+            }}
+          >
+            Clear filters
+          </button>
+        </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {notes.map((note) => (
+          {filteredNotes.map((note) => (
             <div
               key={note.id}
               role="button"
