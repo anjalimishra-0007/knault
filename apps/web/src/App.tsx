@@ -9,8 +9,8 @@ import { useVaultState } from './hooks/useVaultState';
 import { AppLayout } from './layouts/AppLayout';
 
 export function App() {
-  const vault = useVaultState();
   const auth = useAuthSession();
+  const vault = useVaultState(auth.isAuthenticated);
 
   if (ENABLE_WEB_AUTH_LANDING && !auth.isAuthenticated) {
     if (auth.view === 'landing') {
@@ -27,6 +27,7 @@ export function App() {
     return (
       <AuthPage
         mode={auth.view === 'signup' ? 'signup' : 'login'}
+        serverAuthEnabled={auth.serverAuthEnabled}
         onSwitchMode={(nextMode) => auth.setView(nextMode)}
         onBackToLanding={() => auth.setView('landing')}
         onLogin={auth.loginWithEmail}
@@ -39,7 +40,9 @@ export function App() {
   return (
     <AppLayout
       vault={vault}
-      onLogout={ENABLE_WEB_AUTH_LANDING ? auth.logout : undefined}
+      onLogout={
+        ENABLE_WEB_AUTH_LANDING ? () => void auth.logout() : undefined
+      }
     >
       {vault.activeGraph ? (
         <KnowledgeGraphView

@@ -1,8 +1,27 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthSession } from './useAuthSession';
+
+vi.mock('../../lib/api', () => ({
+  fetchAuthStatus: vi.fn(),
+  loginApi: vi.fn(),
+  signupApi: vi.fn(),
+  logoutApi: vi.fn(),
+}));
+
+import {
+  fetchAuthStatus,
+  loginApi,
+  logoutApi,
+  signupApi,
+} from '../../lib/api';
+
+const mockedFetchAuthStatus = vi.mocked(fetchAuthStatus);
+const mockedLoginApi = vi.mocked(loginApi);
+const mockedSignupApi = vi.mocked(signupApi);
+const mockedLogoutApi = vi.mocked(logoutApi);
 
 const AUTH_STORAGE_KEY = 'knault_auth_user';
 
@@ -23,6 +42,12 @@ describe('useAuthSession', () => {
   });
 
   beforeEach(() => {
+    vi.clearAllMocks();
+    mockedFetchAuthStatus.mockResolvedValue({
+      enabled: false,
+      authenticated: false,
+      user: null,
+    });
     localStorage.clear();
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -37,9 +62,9 @@ describe('useAuthSession', () => {
     localStorage.clear();
   });
 
-  function mountSession() {
+  async function mountSession() {
     let latest!: SessionSnapshot;
-    act(() => {
+    await act(async () => {
       root.render(
         <Harness
           onRender={(s) => {
@@ -47,13 +72,14 @@ describe('useAuthSession', () => {
           }}
         />,
       );
+      await Promise.resolve();
     });
     return () => latest;
   }
 
-  it('restores a valid stored user and ignores corrupted localStorage JSON', () => {
+  it('restores a valid stored user and ignores corrupted localStorage JSON', async () => {
     localStorage.setItem(AUTH_STORAGE_KEY, '{not-json');
-    const getCorrupt = mountSession();
+    const getCorrupt = await mountSession();
     expect(getCorrupt().user).toBeNull();
     expect(getCorrupt().isAuthenticated).toBe(false);
 
@@ -66,7 +92,7 @@ describe('useAuthSession', () => {
       AUTH_STORAGE_KEY,
       JSON.stringify({ name: 'Ada', email: 'ada@example.com', provider: 'email' }),
     );
-    const getStored = mountSession();
+    const getStored = await mountSession();
     expect(getStored().user).toEqual({
       name: 'Ada',
       email: 'ada@example.com',
@@ -75,11 +101,11 @@ describe('useAuthSession', () => {
     expect(getStored().isAuthenticated).toBe(true);
   });
 
-  it('handles email login, signup fallback name, Google login, and logout', () => {
-    const getSession = mountSession();
+  it('handles email login, signup fallback name, Google login, and logout in local mode', async () => {
+    const getSession = await mountSession();
 
-    act(() => {
-      getSession().loginWithEmail('  dev@knault.app  ');
+    await act(async () => {
+      await getSession().loginWithEmail('  dev@knault.app  ');
     });
     expect(getSession().user).toEqual({
       name: 'dev',
@@ -88,8 +114,8 @@ describe('useAuthSession', () => {
     });
     expect(JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY)!)).toEqual(getSession().user);
 
-    act(() => {
-      getSession().signupWithEmail('   ', '  alice@example.com ');
+    await act(async () => {
+      await getSession().signupWithEmail('   ', '  alice@example.com ');
     });
     expect(getSession().user).toEqual({
       name: 'alice',
@@ -107,12 +133,82 @@ describe('useAuthSession', () => {
       provider: 'google',
     });
 
-    act(() => {
-      getSession().logout();
+    await act(async () => {
+      await getSession().logout();
     });
     expect(getSession().user).toBeNull();
     expect(getSession().view).toBe('landing');
     expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
     expect(getSession().isAuthenticated).toBe(false);
+  });
+
+  it('clears stale localStorage user when server auth is enabled and unauthenticated', async () => {
+    localStorage.setItem(
+      AUTH_STORAGE_KEY,
+      JSON.stringify({ name: 'Stale', email: 'stale@example.com', provider: 'email' }),
+    );
+    mockedFetchAuthStatus.mockResolvedValueOnce({
+      enabled: true,
+      authenticated: false,
+      user: null,
+    });
+
+    const getSession = await mountSession();
+    expect(getSession().serverAuthEnabled).toBe(true);
+    expect(getSession().user).toBeNull();
+    expect(getSession().isAuthenticated).toBe(false);
+    expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+  });
+
+  it('uses server auth endpoints for signup, login, and logout when enabled', async () => {
+    mockedFetchAuthStatus.mockResolvedValueOnce({
+      enabled: true,
+      authenticated: false,
+      user: null,
+    });
+    mockedSignupApi.mockResolvedValueOnce({
+      id: 'usr_1',
+      name: 'Ada',
+      email: 'ada@example.com',
+      createdAt: '2027-01-01T00:00:00.000Z',
+    });
+    mockedLoginApi.mockResolvedValueOnce({
+      id: 'usr_1',
+      name: 'Ada',
+      email: 'ada@example.com',
+      createdAt: '2027-01-01T00:00:00.000Z',
+    });
+    mockedLogoutApi.mockResolvedValueOnce();
+
+    const getSession = await mountSession();
+
+    await act(async () => {
+      await getSession().signupWithEmail('Ada', 'ada@example.com', 'password123');
+    });
+    expect(mockedSignupApi).toHaveBeenCalledWith({
+      name: 'Ada',
+      email: 'ada@example.com',
+      password: 'password123',
+    });
+    expect(getSession().user).toEqual({
+      name: 'Ada',
+      email: 'ada@example.com',
+      provider: 'email',
+    });
+
+    await act(async () => {
+      await getSession().logout();
+    });
+    expect(mockedLogoutApi).toHaveBeenCalledTimes(1);
+    expect(getSession().user).toBeNull();
+
+    await act(async () => {
+      await getSession().loginWithEmail('ada@example.com', 'password123');
+    });
+    expect(mockedLoginApi).toHaveBeenCalledWith({
+      email: 'ada@example.com',
+      password: 'password123',
+    });
+    expect(getSession().isAuthenticated).toBe(true);
   });
 });

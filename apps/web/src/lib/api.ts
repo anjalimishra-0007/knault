@@ -38,6 +38,13 @@ export interface DocumentPageResponse {
   text: string;
 }
 
+async function apiFetch(url: string, init?: RequestInit): Promise<Response> {
+  return fetch(url, {
+    ...init,
+    credentials: init?.credentials ?? 'include',
+  });
+}
+
 async function parseJson<T>(res: Response): Promise<T> {
   const raw = await res.text();
   let data: (T & { error?: string }) | null = null;
@@ -58,7 +65,7 @@ async function parseJson<T>(res: Response): Promise<T> {
 }
 
 export async function fetchFolders(): Promise<SubjectFolder[]> {
-  const res = await fetch(`${API_BASE}/folders`);
+  const res = await apiFetch(`${API_BASE}/folders`);
   const data = await parseJson<{ folders: SubjectFolder[] }>(res);
   return data.folders;
 }
@@ -67,7 +74,7 @@ export async function createFolder(input: {
   name: string;
   description?: string;
 }): Promise<SubjectFolder> {
-  const res = await fetch(`${API_BASE}/folders`, {
+  const res = await apiFetch(`${API_BASE}/folders`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
@@ -94,7 +101,7 @@ export async function uploadDocumentsToFolder(
   for (const file of files) {
     formData.append('files', file);
   }
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/folders/${encodeURIComponent(folderId)}/documents`,
     {
       method: 'POST',
@@ -105,7 +112,7 @@ export async function uploadDocumentsToFolder(
 }
 
 export async function deleteFolderApi(folderId: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/folders/${encodeURIComponent(folderId)}`, {
+  const res = await apiFetch(`${API_BASE}/folders/${encodeURIComponent(folderId)}`, {
     method: 'DELETE',
   });
   await parseJson(res);
@@ -115,7 +122,7 @@ export async function deleteDocumentApi(
   folderId: string,
   documentId: string,
 ): Promise<SubjectFolder> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/folders/${encodeURIComponent(folderId)}/documents/${encodeURIComponent(documentId)}`,
     { method: 'DELETE' },
   );
@@ -124,7 +131,7 @@ export async function deleteDocumentApi(
 }
 
 export async function fetchFolderGraph(folderId: string): Promise<KnowledgeGraph> {
-  const res = await fetch(`${API_BASE}/folders/${encodeURIComponent(folderId)}/graph`);
+  const res = await apiFetch(`${API_BASE}/folders/${encodeURIComponent(folderId)}/graph`);
   const data = await parseJson<{ graph: KnowledgeGraph }>(res);
   return data.graph;
 }
@@ -133,7 +140,7 @@ export async function fetchNodeContent(
   folderId: string,
   nodeId: string,
 ): Promise<NodeContentResponse> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/folders/${encodeURIComponent(folderId)}/nodes/${encodeURIComponent(nodeId)}/content`,
   );
   return parseJson(res);
@@ -143,7 +150,7 @@ export async function fetchDocumentPage(
   documentId: string,
   pageNumber: number,
 ): Promise<DocumentPageResponse> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/documents/${encodeURIComponent(documentId)}/pages/${pageNumber}`,
   );
   return parseJson(res);
@@ -157,7 +164,7 @@ export async function rebuildFolderGraph(
   source: 'gemini' | 'heading-parser';
   aiError?: string;
 }> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/folders/${encodeURIComponent(folderId)}/rebuild-graph`,
     {
       method: 'POST',
@@ -172,7 +179,7 @@ export async function searchRagChunks(
   query: string,
   folderId?: string,
 ): Promise<RagSearchMatch[]> {
-  const res = await fetch(`${API_BASE}/rag/search`, {
+  const res = await apiFetch(`${API_BASE}/rag/search`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, folderId, topK: 5 }),
@@ -182,7 +189,7 @@ export async function searchRagChunks(
 }
 
 export async function fetchFolderNotes(folderId: string): Promise<StickyNote[]> {
-  const res = await fetch(`${API_BASE}/folders/${encodeURIComponent(folderId)}/notes`);
+  const res = await apiFetch(`${API_BASE}/folders/${encodeURIComponent(folderId)}/notes`);
   const data = await parseJson<{ notes: StickyNote[] }>(res);
   return data.notes;
 }
@@ -193,7 +200,7 @@ export async function createStickyNote(
   content: string,
   color: StickyNoteColor,
 ): Promise<StickyNote> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/folders/${encodeURIComponent(folderId)}/nodes/${encodeURIComponent(nodeId)}/notes`,
     {
       method: 'POST',
@@ -210,7 +217,7 @@ export async function updateStickyNote(
   noteId: string,
   patch: { content?: string; color?: StickyNoteColor },
 ): Promise<StickyNote> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/folders/${encodeURIComponent(folderId)}/notes/${encodeURIComponent(noteId)}`,
     {
       method: 'PATCH',
@@ -226,7 +233,7 @@ export async function deleteStickyNote(
   folderId: string,
   noteId: string,
 ): Promise<void> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/folders/${encodeURIComponent(folderId)}/notes/${encodeURIComponent(noteId)}`,
     { method: 'DELETE' },
   );
@@ -234,7 +241,7 @@ export async function deleteStickyNote(
 }
 
 export async function fetchCreatedNotes(): Promise<GeneratedNote[]> {
-  const res = await fetch(`${API_BASE}/notes`);
+  const res = await apiFetch(`${API_BASE}/notes`);
   const data = await parseJson<{ notes: GeneratedNote[] }>(res);
   return data.notes;
 }
@@ -244,7 +251,7 @@ export async function makeNodeNotes(
   nodeId: string,
   options: { style: NoteStyle; customPrompt?: string },
 ): Promise<{ note: GeneratedNote; aiError?: string }> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/folders/${encodeURIComponent(folderId)}/nodes/${encodeURIComponent(nodeId)}/make-notes`,
     {
       method: 'POST',
@@ -256,7 +263,7 @@ export async function makeNodeNotes(
 }
 
 export async function deleteCreatedNote(noteId: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/notes/${encodeURIComponent(noteId)}`, {
+  const res = await apiFetch(`${API_BASE}/notes/${encodeURIComponent(noteId)}`, {
     method: 'DELETE',
   });
   await parseJson(res);
@@ -293,7 +300,7 @@ export interface ApiKeyStatus extends ProviderKeyStatus {
 }
 
 export async function fetchApiKeyStatus(): Promise<ApiKeyStatus> {
-  const res = await fetch(`${API_BASE}/settings/api-key`);
+  const res = await apiFetch(`${API_BASE}/settings/api-key`);
   return parseJson(res);
 }
 
@@ -302,10 +309,62 @@ export async function saveAiApiKey(payload: {
   apiKey?: string;
   action?: 'save' | 'remove' | 'select';
 }): Promise<ApiKeyStatus> {
-  const res = await fetch(`${API_BASE}/settings/api-key`, {
+  const res = await apiFetch(`${API_BASE}/settings/api-key`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
   return parseJson(res);
+}
+
+export interface ServerAuthUser {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: string;
+}
+
+export interface AuthStatusResponse {
+  enabled: boolean;
+  authenticated: boolean;
+  user: ServerAuthUser | null;
+}
+
+export async function fetchAuthStatus(): Promise<AuthStatusResponse> {
+  const res = await apiFetch(`${API_BASE}/auth/status`);
+  return parseJson(res);
+}
+
+export async function signupApi(payload: {
+  name?: string;
+  email: string;
+  password: string;
+}): Promise<ServerAuthUser> {
+  const res = await apiFetch(`${API_BASE}/auth/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJson<{ user: ServerAuthUser }>(res);
+  return data.user;
+}
+
+export async function loginApi(payload: {
+  email: string;
+  password: string;
+}): Promise<ServerAuthUser> {
+  const res = await apiFetch(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await parseJson<{ user: ServerAuthUser }>(res);
+  return data.user;
+}
+
+export async function logoutApi(): Promise<void> {
+  const res = await apiFetch(`${API_BASE}/auth/logout`, {
+    method: 'POST',
+  });
+  await parseJson(res);
 }

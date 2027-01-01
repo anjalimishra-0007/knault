@@ -35,7 +35,7 @@ function loadInitialTheme(): ThemeMode {
   }
 }
 
-export function useVaultState() {
+export function useVaultState(isAuthenticated = true) {
   const [theme, setTheme] = useState<ThemeMode>(loadInitialTheme);
   const [activeSection, setActiveSection] = useState<'notes' | 'created-notes'>('notes');
   const [folders, setFolders] = useState<SubjectFolder[]>([]);
@@ -87,6 +87,7 @@ export function useVaultState() {
   }, [theme]);
 
   useEffect(() => {
+    if (!isAuthenticated) return;
     let cancelled = false;
     const isDesktop = Boolean(
       (window as { knaultDesktop?: { isDesktop?: boolean } }).knaultDesktop
@@ -132,7 +133,7 @@ export function useVaultState() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isAuthenticated]);
 
   const handleStartSidebarResize = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.preventDefault();

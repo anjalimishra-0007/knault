@@ -2,6 +2,9 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { AuthStore } from './modules/auth/authStore.js';
+import { createAuthMiddleware } from './modules/auth/middleware.js';
+import { createAuthRouter } from './modules/auth/routes.js';
 import { createVaultRouter } from './modules/documents/routes.js';
 import { PageStore } from './modules/graph/pageStore.js';
 import { StickyNoteStore } from './modules/graph/stickyNoteStore.js';
@@ -31,10 +34,12 @@ app.use(
       }
       callback(null, false);
     },
+    credentials: true,
   }),
 );
 app.use(express.json({ limit: '5mb' }));
 
+const authStore = new AuthStore();
 const vaultStore = new VaultStore();
 const pageStore = new PageStore();
 const stickyNoteStore = new StickyNoteStore();
@@ -51,6 +56,15 @@ const ragSystem = new RagSystem({
   aiProvider: storedSettings.provider || env.aiProvider,
 });
 
+app.use(
+  '/api',
+  createAuthRouter(authStore, {
+    enabled: env.enableAuth,
+    sessionTtlMs: env.sessionTtlHours * 60 * 60 * 1000,
+    secureCookie: env.authCookieSecure,
+  }),
+);
+app.use('/api', createAuthMiddleware(authStore, { enabled: env.enableAuth }));
 app.use('/api', createVaultRouter(vaultStore, ragSystem, pageStore, stickyNoteStore, createdNoteStore));
 app.use('/api', createNotesRouter(vaultStore, pageStore, ragSystem, createdNoteStore));
 app.use(
