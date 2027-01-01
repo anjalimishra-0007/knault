@@ -46,4 +46,5 @@ export const env = {
   groqApiKey,
   groqModel: process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b',
   aiProvider,
+  enableOcr: process.env.ENABLE_OCR === 'true',
 };

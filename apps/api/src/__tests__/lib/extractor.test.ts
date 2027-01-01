@@ -87,6 +87,64 @@ describe('extractor', () => {
     ).rejects.toThrow(/\.pptx|\.pdf/i);
   });
 
+  const mockPdf = (embeddedText: string[]) => {
+    vi.doMock('pdfjs-dist/legacy/build/pdf.mjs', () => ({
+      getDocument: () => ({
+        promise: Promise.resolve({
+          numPages: embeddedText.length,
+          getPage: async (pageNumber: number) => ({
+            getTextContent: async () => ({
+              items: [{ str: embeddedText[pageNumber - 1], transform: [12, 0, 0, 12, 0, 0] }],
+            }),
+            cleanup: vi.fn(),
+          }),
+          cleanup: vi.fn().mockResolvedValue(undefined),
+        }),
+        destroy: vi.fn().mockResolvedValue(undefined),
+      }),
+    }));
+  };
+
+  it('recognizes only pages without embedded text and preserves their page numbers', async () => {
+    mockPdf(['Embedded heading', ' ', 'Embedded footer']);
+    const ocr = vi.fn().mockResolvedValue('Scanned heading\nScanned body');
+    const pdf = Buffer.from('%PDF-1.4');
+
+    try {
+      const pages = await extractPdfPages(pdf, ocr);
+      expect(ocr).toHaveBeenCalledExactlyOnceWith(pdf, 2);
+      expect(pages.map(({ pageNumber, text }) => [pageNumber, text])).toEqual([
+        [1, 'Embedded heading'],
+        [2, 'Scanned heading\nScanned body'],
+        [3, 'Embedded footer'],
+      ]);
+      expect(pages[1].lines.map(({ pageNumber }) => pageNumber)).toEqual([2, 2]);
+    } finally {
+      vi.doUnmock('pdfjs-dist/legacy/build/pdf.mjs');
+    }
+  });
+
+  it('explains how to enable OCR for a fully scanned PDF', async () => {
+    mockPdf(['']);
+    try {
+      await expect(extractPdfPages(Buffer.from('%PDF-1.4'), null)).rejects.toThrow('ENABLE_OCR=true');
+    } finally {
+      vi.doUnmock('pdfjs-dist/legacy/build/pdf.mjs');
+    }
+  });
+
+  it('reports the page number when OCR fails', async () => {
+    mockPdf(['Embedded heading', '']);
+    const ocr = vi.fn().mockRejectedValue(new Error('tesseract is missing'));
+    try {
+      await expect(extractPdfPages(Buffer.from('%PDF-1.4'), ocr)).rejects.toThrow(
+        'PDF OCR failed on page 2: tesseract is missing',
+      );
+    } finally {
+      vi.doUnmock('pdfjs-dist/legacy/build/pdf.mjs');
+    }
+  });
+
   it('cleans up pdfDocument and destroys loadingTask even when PDF extraction fails', async () => {
     const docCleanup = vi.fn().mockResolvedValue(undefined);
     const taskDestroy = vi.fn().mockResolvedValue(undefined);
