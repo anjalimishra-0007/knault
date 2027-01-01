@@ -307,16 +307,32 @@ describe('SettingsModal', () => {
     const resetBtn = findButton(container, 'Reset');
     expect(resetBtn.disabled).toBe(true);
 
+    const nodeColorToggle = findButton(container, 'Node Color');
+    expect(nodeColorToggle.getAttribute('aria-expanded')).toBe('false');
+    expect(container.querySelector('input[aria-label="Level 1 hex color"]')).toBeNull();
+
+    await act(async () => {
+      nodeColorToggle.click();
+    });
+    expect(nodeColorToggle.getAttribute('aria-expanded')).toBe('true');
+
     const level1Hex = container.querySelector(
       'input[aria-label="Level 1 hex color"]',
     ) as HTMLInputElement;
+    const level6Hex = container.querySelector(
+      'input[aria-label="Level 6+ hex color"]',
+    ) as HTMLInputElement;
+    expect(level6Hex).not.toBeNull();
+
     await act(async () => {
       setValue(level1Hex, '#ff5500');
+      setValue(level6Hex, '#00cc88');
     });
 
     expect(window.localStorage.getItem('knault:graph-level-colors')).toBe(
-      JSON.stringify({ 1: '#ff5500' }),
+      JSON.stringify({ 1: '#ff5500', 6: '#00cc88' }),
     );
+    expect(container.textContent).toContain('2 custom');
     expect(resetBtn.disabled).toBe(false);
 
     await act(async () => {
