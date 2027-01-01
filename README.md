@@ -25,6 +25,15 @@
 </p>
 
 <p align="center">
+<a href="https://github.com/mohdaffan01/knault/actions/workflows/ci.yml">
+<img src="https://img.shields.io/github/actions/workflow/status/mohdaffan01/knault/ci.yml?style=for-the-badge&label=CI" alt="CI status"/>
+</a>
+<a href="./LICENSE">
+<img src="https://img.shields.io/badge/License-MIT-212730?style=for-the-badge" alt="MIT License" />
+</a>
+</p>
+
+<p align="center">
   <sub>Cross-platform desktop builds are generated via GitHub Actions (<code>.github/workflows/release.yml</code>).<br/>
   <strong>macOS (unsigned):</strong> if Gatekeeper blocks first launch, right-click → <em>Open</em> or run <code>xattr -cr /Applications/knault.app</code>. &nbsp;•&nbsp; <strong>Linux AppImage:</strong> run <code>chmod +x knault-*.AppImage</code>.</sub>
 </p>
@@ -155,3 +164,8 @@ Track what you have already studied and turn any topic into reusable notes witho
 ## Contributing
 
 Want to run **knault** locally, build the Electron desktop app, run tests, or submit a pull request? See [CONTRIBUTING.md](./CONTRIBUTING.md) for full setup and contribution guidelines.
+
+
+## License 
+
+This project is licensed under the [MIT License](./LICENSE).
