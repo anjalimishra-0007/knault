@@ -55,6 +55,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `apps/web/src/features/graph/StickyNoteComposer.test.tsx` | jsdom | 3 | Empty guard, color selection, trimmed submit, `Ctrl+Enter` & saving state |
 | `apps/web/src/features/graph/StickyNoteCard.test.tsx` | jsdom | 4 | Content/timestamp/color styling, edit mode save/blank guard/cancel, color change & delete callbacks |
 | `apps/web/src/features/graph/stickyNoteStyles.test.ts` | node | 6 | Unique color order, non-empty style metadata, key alignment, date formatting & invalid-date handling |
+| `apps/web/src/features/graph/treeNodeTheme.test.ts` | node | 8 | Palette hex shades, `EXPORT_PALETTE` parity, `POPOVER_NOTE_COLORS` coverage, root/depth theme wrapping, box & text classes |
 | `apps/web/src/features/auth/useAuthSession.test.tsx` | jsdom | 4 | `localStorage` restore/corruption handling, server auth sync, signup/login/logout |
 | `apps/web/src/features/auth/AuthPage.test.tsx` | jsdom | 4 | Mode toggle, password visibility, validation, submit/Google/forgot handlers, server auth mode |
 | `apps/web/src/features/notes/CreatedNotesView.test.tsx` | jsdom | 1 | Combined title, folder and style search, unique options and reset |
