@@ -32,6 +32,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `src/__tests__/lib/groqClient.test.ts` | 2 | Caller `maxTokens` forwarding and `finish_reason: 'length'` truncation handling |
 | `src/__tests__/lib/hierarchy.test.ts` | 3 | Multi-level heading graph, noise filtering, duplicate sibling stack, grouping fallback |
 | `src/__tests__/lib/noteGenerator.test.ts` | 2 | Filename slugify and offline structured Markdown note generation |
+| `src/__tests__/services/contentService.test.ts` | 4 | Heading trimming, cross-document isolation, effective ranges and the 25-page display limit |
 | `src/__tests__/services/stores.test.ts` | 5 | Temp-workspace persistence, prototype-key safety, cascade `deleteDocument` |
 | `src/__tests__/services/vectorStore.test.ts` | 2 | Local vector upsert, folder-scoped search, persistence, delete, corrupt backup & atomic save |
 | `src/__tests__/routes/auth.routes.test.ts` | 5 | `scrypt` password hashing, `ENABLE_AUTH` gating, `401` guards, signup/login/logout & expiry |
