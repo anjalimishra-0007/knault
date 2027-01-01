@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import type { Edge } from '@xyflow/react';
 import type { KnowledgeGraph, KnowledgeNode, StickyNote } from '@knowledge-vault/shared';
 import { computeMindMapLayout, getInitialCollapsedIds } from './graphLayout';
+import { resolveCustomNodeHex, useGraphLevelColors } from './graphColorSettings';
 import { NODE_COLOR_PALETTE, ROOT_NODE_COLOR } from './TreeNode';
 
 interface UseGraphFlowOptions {
@@ -109,17 +110,22 @@ export function useGraphFlow({
     ],
   );
 
+  const colorOverrides = useGraphLevelColors();
+
   const flowEdges: Edge[] = useMemo(
     () =>
       graph.edges
         .filter((e) => visibleIds.has(e.source) && visibleIds.has(e.target))
         .map((e) => {
           const isHighlighted = e.source === selectedNodeId || e.target === selectedNodeId;
+          const targetDepth = nodeById.get(e.target)?.level ?? 1;
+          const customHex = resolveCustomNodeHex(targetDepth, colorOverrides);
           const colorIdx = nodeColorMap.get(e.target) ?? -1;
           const color =
-            colorIdx < 0
+            customHex ??
+            (colorIdx < 0
               ? ROOT_NODE_COLOR.edge
-              : NODE_COLOR_PALETTE[colorIdx % NODE_COLOR_PALETTE.length].edge;
+              : NODE_COLOR_PALETTE[colorIdx % NODE_COLOR_PALETTE.length].edge);
           return {
             id: e.id,
             source: e.source,
@@ -133,7 +139,7 @@ export function useGraphFlow({
             },
           };
         }),
-    [graph.edges, visibleIds, nodeColorMap, selectedNodeId],
+    [graph.edges, visibleIds, nodeColorMap, nodeById, selectedNodeId, colorOverrides],
   );
 
   return { flowNodes, flowEdges, nodeColorMap, expandAncestors, expandAll, collapseAll };

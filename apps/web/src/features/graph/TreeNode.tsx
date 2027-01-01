@@ -2,6 +2,12 @@ import { Handle, Position } from '@xyflow/react';
 import type { NodeProps } from '@xyflow/react';
 import { TreeNodeNotePopover } from './TreeNodeNotePopover';
 import {
+  buildCustomNodeShades,
+  getContrastingTextColor,
+  resolveCustomNodeHex,
+  useGraphLevelColors,
+} from './graphColorSettings';
+import {
   getNodeBoxClasses,
   getNodeColorTheme,
   getNodeTextClasses,
@@ -29,9 +35,37 @@ export function TreeNode({ id, data }: NodeProps<FlowTreeNode>) {
   } = data;
 
   const theme = getNodeColorTheme(depth, colorIndex);
+  const colorOverrides = useGraphLevelColors();
+  const customHex = resolveCustomNodeHex(depth, colorOverrides);
+  const customShades = customHex ? buildCustomNodeShades(customHex) : null;
+  const isDarkTheme =
+    typeof document !== 'undefined' &&
+    document.documentElement.classList.contains('dark');
+  const boxStyle = customShades
+    ? isCompleted
+      ? {
+          backgroundColor: customShades.accent,
+          borderColor: customShades.accent,
+          color: getContrastingTextColor(customShades.accent),
+        }
+      : {
+          backgroundColor: depth === 0 || isDarkTheme ? customShades.darkBg : customShades.lightBg,
+          borderColor: isDarkTheme ? customShades.darkBorder : customShades.lightBorder,
+          color: depth === 0 || isDarkTheme ? customShades.darkText : customShades.lightText,
+        }
+    : undefined;
+  const pillStyle = customShades
+    ? {
+        borderColor: isDarkTheme ? customShades.darkBorder : customShades.lightBorder,
+        color: isDarkTheme ? customShades.darkText : customShades.lightText,
+      }
+    : undefined;
 
   return (
-    <div className={getNodeBoxClasses(depth, colorIndex, isSelected, isCompleted)}>
+    <div
+      className={getNodeBoxClasses(depth, colorIndex, isSelected, isCompleted)}
+      style={boxStyle}
+    >
       {depth > 0 && (
         <Handle
           type="target"
@@ -73,6 +107,7 @@ export function TreeNode({ id, data }: NodeProps<FlowTreeNode>) {
           }}
           title={isCollapsed ? `Expand ${childCount} sub-topic(s)` : 'Collapse branch'}
           className={`nodrag nopan absolute -right-3 top-1/2 -translate-y-1/2 z-10 flex h-5 min-w-5 items-center justify-center rounded-full border bg-white dark:bg-slate-900 px-1 text-[10px] font-semibold transition-colors cursor-pointer ${theme.pill}`}
+          style={pillStyle}
         >
           {isCollapsed ? `+${childCount}` : '−'}
         </button>

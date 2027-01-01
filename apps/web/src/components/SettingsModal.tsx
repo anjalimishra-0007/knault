@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import type { ThemeMode } from './Navbar';
 import { ApiKeyTab } from './settings/ApiKeyTab';
 import { AppearanceTab } from './settings/AppearanceTab';
+import { GraphTab } from './settings/GraphTab';
 import { ShortcutsTab } from './settings/ShortcutsTab';
 import { useApiKeySettings } from './settings/useApiKeySettings';
 
-type SettingsTab = 'appearance' | 'api' | 'shortcuts';
+type SettingsTab = 'appearance' | 'api' | 'shortcuts' | 'graph';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -97,6 +98,16 @@ export function SettingsModal({
               </svg>
               <span>Shortcuts</span>
             </button>
+
+            <button type="button" onClick={() => setActiveTab('graph')} className={tabBtnClass('graph')}>
+              <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                <circle cx="6" cy="12" r="2.5" />
+                <circle cx="18" cy="6.5" r="2.5" />
+                <circle cx="18" cy="17.5" r="2.5" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8.3 11l7.4-3.5M8.3 13l7.4 3.5" />
+              </svg>
+              <span>Graph</span>
+            </button>
           </aside>
 
           <div className="flex-1 min-w-0 overflow-y-auto p-6">
@@ -104,6 +115,8 @@ export function SettingsModal({
               <AppearanceTab theme={theme} onSetTheme={onSetTheme} />
             ) : activeTab === 'shortcuts' ? (
               <ShortcutsTab />
+            ) : activeTab === 'graph' ? (
+              <GraphTab />
             ) : (
               <ApiKeyTab
                 selectedProvider={apiKey.selectedProvider}
