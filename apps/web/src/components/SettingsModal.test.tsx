@@ -340,5 +340,38 @@ describe('SettingsModal', () => {
     });
     expect(window.localStorage.getItem('knault:graph-level-colors')).toBeNull();
     expect(resetBtn.disabled).toBe(true);
+
+    const displayToggle = findButton(container, 'Canvas Display');
+    expect(displayToggle.getAttribute('aria-expanded')).toBe('false');
+    await act(async () => {
+      displayToggle.click();
+    });
+    expect(displayToggle.getAttribute('aria-expanded')).toBe('true');
+
+    const miniMapToggle = container.querySelector(
+      'input[aria-label="Show MiniMap"]',
+    ) as HTMLInputElement;
+    const gridToggle = container.querySelector(
+      'input[aria-label="Show Background Grid"]',
+    ) as HTMLInputElement;
+    expect(miniMapToggle.checked).toBe(true);
+    expect(gridToggle.checked).toBe(true);
+
+    await act(async () => {
+      miniMapToggle.click();
+    });
+    expect(miniMapToggle.checked).toBe(false);
+    expect(JSON.parse(window.localStorage.getItem('knault:graph-display-settings') ?? '{}')).toEqual({
+      showMiniMap: false,
+      showBackgroundGrid: true,
+    });
+    expect(resetBtn.disabled).toBe(false);
+
+    await act(async () => {
+      resetBtn.click();
+    });
+    expect(window.localStorage.getItem('knault:graph-display-settings')).toBeNull();
+    expect(miniMapToggle.checked).toBe(true);
+    expect(resetBtn.disabled).toBe(true);
   });
 });

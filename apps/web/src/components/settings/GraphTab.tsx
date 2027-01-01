@@ -8,11 +8,24 @@ import {
   useGraphLevelColors,
 } from '../../features/graph/graphColorSettings';
 
+import {
+  DEFAULT_GRAPH_DISPLAY_SETTINGS,
+  resetGraphDisplaySettings,
+  setGraphDisplaySetting,
+  useGraphDisplaySettings,
+} from '../../features/graph/graphDisplaySettings';
+
 export function GraphTab() {
   const overrides = useGraphLevelColors();
+  const displaySettings = useGraphDisplaySettings();
   const [draftHex, setDraftHex] = useState<Partial<Record<number, string>>>({});
   const [isNodeColorOpen, setIsNodeColorOpen] = useState(false);
+  const [isCanvasDisplayOpen, setIsCanvasDisplayOpen] = useState(false);
   const customCount = Object.keys(overrides).length;
+  const hasCustomDisplay =
+    displaySettings.showMiniMap !== DEFAULT_GRAPH_DISPLAY_SETTINGS.showMiniMap ||
+    displaySettings.showBackgroundGrid !== DEFAULT_GRAPH_DISPLAY_SETTINGS.showBackgroundGrid;
+  const hasCustomSettings = customCount > 0 || hasCustomDisplay;
   const hasCustomColors = customCount > 0;
 
   function handleColorPickerChange(level: number, value: string) {
@@ -39,6 +52,7 @@ export function GraphTab() {
   function handleReset() {
     setDraftHex({});
     resetGraphLevelColors();
+    resetGraphDisplaySettings();
   }
 
   return (
@@ -55,7 +69,7 @@ export function GraphTab() {
         <button
           type="button"
           onClick={handleReset}
-          disabled={!hasCustomColors}
+          disabled={!hasCustomSettings}
           className="shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           Reset
@@ -171,6 +185,87 @@ export function GraphTab() {
                 </div>
               );
             })}
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900/60">
+        <button
+          type="button"
+          aria-expanded={isCanvasDisplayOpen}
+          aria-controls="graph-canvas-display-panel"
+          onClick={() => setIsCanvasDisplayOpen((prev) => !prev)}
+          className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                Canvas Display
+              </span>
+              {hasCustomDisplay && (
+                <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-300">
+                  Custom
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+              Show or hide the MiniMap and background grid
+            </p>
+          </div>
+          <svg
+            className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+              isCanvasDisplayOpen ? 'rotate-180' : ''
+            }`}
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            aria-hidden="true"
+          >
+            <path d="M5 7.5L10 12.5L15 7.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+
+        {isCanvasDisplayOpen && (
+          <div
+            id="graph-canvas-display-panel"
+            className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-slate-200 dark:border-slate-800"
+          >
+            <label className="flex items-center justify-between gap-3 px-3.5 py-2.5 cursor-pointer">
+              <div className="min-w-0">
+                <span className="block text-xs font-medium text-slate-900 dark:text-slate-100">
+                  Show MiniMap
+                </span>
+                <span className="block text-[10px] text-slate-500 dark:text-slate-400">
+                  Corner overview navigator for large graphs
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                aria-label="Show MiniMap"
+                checked={displaySettings.showMiniMap}
+                onChange={(e) => setGraphDisplaySetting('showMiniMap', e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500/40 cursor-pointer"
+              />
+            </label>
+
+            <label className="flex items-center justify-between gap-3 px-3.5 py-2.5 cursor-pointer">
+              <div className="min-w-0">
+                <span className="block text-xs font-medium text-slate-900 dark:text-slate-100">
+                  Show Background Grid
+                </span>
+                <span className="block text-[10px] text-slate-500 dark:text-slate-400">
+                  Dotted canvas grid behind graph nodes
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                aria-label="Show Background Grid"
+                checked={displaySettings.showBackgroundGrid}
+                onChange={(e) => setGraphDisplaySetting('showBackgroundGrid', e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500/40 cursor-pointer"
+              />
+            </label>
           </div>
         )}
       </section>
