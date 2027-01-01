@@ -128,7 +128,7 @@ describe('AuthPage', () => {
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
     expect(onLogin).toHaveBeenCalledTimes(1);
-    expect(onLogin).toHaveBeenCalledWith('user@example.com');
+    expect(onLogin).toHaveBeenCalledWith('user@example.com', '1234');
   });
 
   it('submits signup details, handles Google auth, forgot password, and mode switch', () => {
@@ -157,7 +157,7 @@ describe('AuthPage', () => {
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
 
-    expect(onSignup).toHaveBeenCalledWith('Ada Lovelace', 'ada@example.com');
+    expect(onSignup).toHaveBeenCalledWith('Ada Lovelace', 'ada@example.com', 'secret');
 
     act(() => {
       findButton(container, 'Forgot password?').click();
@@ -174,5 +174,45 @@ describe('AuthPage', () => {
       findButton(container, 'Sign in with Google').click();
     });
     expect(onGoogleAuth).toHaveBeenCalledTimes(1);
+  });
+
+  it('enforces 8-char signup password, hides Google sign-in, and shows server errors when serverAuthEnabled', async () => {
+    const onSignup = vi.fn().mockRejectedValueOnce(new Error('Email already exists.'));
+
+    act(() => {
+      root.render(
+        <AuthPage
+          mode="signup"
+          serverAuthEnabled={true}
+          onSwitchMode={vi.fn()}
+          onBackToLanding={vi.fn()}
+          onLogin={vi.fn()}
+          onSignup={onSignup}
+          onGoogleAuth={vi.fn()}
+        />,
+      );
+    });
+
+    expect(container.textContent).not.toContain('Sign in with Google');
+
+    const form = container.querySelector('form')!;
+    const emailInput = container.querySelector<HTMLInputElement>('input[type="email"]')!;
+    const passwordInput = container.querySelector<HTMLInputElement>('input[placeholder="Password"]')!;
+
+    act(() => {
+      setValue(emailInput, 'ada@example.com');
+      setValue(passwordInput, 'short');
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(onSignup).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Password must be at least 8 characters.');
+
+    await act(async () => {
+      setValue(passwordInput, 'long-enough');
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    });
+    expect(onSignup).toHaveBeenCalledWith('', 'ada@example.com', 'long-enough');
+    expect(container.textContent).toContain('Email already exists.');
   });
 });

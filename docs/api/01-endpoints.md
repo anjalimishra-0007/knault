@@ -2,11 +2,16 @@
 
 All routes are mounted under `/api` in `apps/api/src/index.ts`.
 
-*Last checked: 2026-12-25*
+*Last checked: 2027-01-01*
 
 | Method | Path | Purpose | Source |
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | API health and runtime status | `apps/api/src/modules/documents/routes.ts:60` |
+| `GET` | `/api/auth/status` | Check whether server auth is enabled and session state | `apps/api/src/modules/auth/routes.ts` |
+| `GET` | `/api/auth/me` | Return current authenticated user (`401` if unauthenticated) | `apps/api/src/modules/auth/routes.ts` |
+| `POST` | `/api/auth/signup` | Register user and set `HttpOnly` session cookie | `apps/api/src/modules/auth/routes.ts` |
+| `POST` | `/api/auth/login` | Verify credentials and set `HttpOnly` session cookie | `apps/api/src/modules/auth/routes.ts` |
+| `POST` | `/api/auth/logout` | Invalidate session and clear session cookie | `apps/api/src/modules/auth/routes.ts` |
 | `GET` | `/api/folders` | List all subject folders in the vault | `apps/api/src/modules/documents/routes.ts:70` |
 | `POST` | `/api/folders` | Create a subject folder | `apps/api/src/modules/documents/routes.ts:74` |
 | `DELETE` | `/api/folders/:folderId` | Delete a folder and its documents/vectors | `apps/api/src/modules/documents/routes.ts:84` |

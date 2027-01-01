@@ -31,9 +31,20 @@ const port =
     ? parsedPort
     : 5000;
 
+const parsedSessionTtlHours = Number(process.env.SESSION_TTL_HOURS || 168);
+const sessionTtlHours =
+  Number.isFinite(parsedSessionTtlHours) &&
+  parsedSessionTtlHours >= 1 &&
+  parsedSessionTtlHours <= 8760
+    ? parsedSessionTtlHours
+    : 168;
+
 export const env = {
   host: process.env.HOST?.trim() || '127.0.0.1',
   port,
+  enableAuth: process.env.ENABLE_AUTH === 'true',
+  sessionTtlHours,
+  authCookieSecure: process.env.AUTH_COOKIE_SECURE === 'true',
   vectorStore: (process.env.VECTOR_STORE === 'chroma' ? 'chroma' : 'local') as
     | 'local'
     | 'chroma',

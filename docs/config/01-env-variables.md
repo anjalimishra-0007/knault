@@ -2,7 +2,7 @@
 
 Loaded in `apps/api/src/config/env.ts` (`apps/api/.env` first, then root `../../.env` fallback; `dotenv` defaults to `override: false`, so precedence is shell env > `apps/api/.env` > root `.env`).
 
-*Last checked: 2026-12-29*
+*Last checked: 2027-01-01*
 
 | Variable | Scope | Default | Purpose | Source |
 | --- | --- | --- | --- | --- |
@@ -12,7 +12,10 @@ Loaded in `apps/api/src/config/env.ts` (`apps/api/.env` first, then root `../../
 | `CHROMA_URL` | API | `http://localhost:8000` | ChromaDB server URL when `VECTOR_STORE=chroma` | `apps/api/src/config/env.ts:34` |
 | `CHROMA_COLLECTION` | API | `knowledge_vault_chunks` | ChromaDB collection name | `apps/api/src/config/env.ts:35` |
 | `CORS_ORIGIN` | API | `http://localhost:5173` | Allowed frontend origin | `apps/api/src/config/env.ts:36` |
-| `ALLOW_NULL_ORIGIN` | API | `false` | Allow `Origin: null` (set to `true` by Electron main process) | `apps/api/src/config/env.ts:37` |
+| `ALLOW_NULL_ORIGIN` | API | `false` | Allow `Origin: null` (set to `true` by Electron main process) | `apps/api/src/config/env.ts` |
+| `ENABLE_AUTH` | API | `false` | Enforce session-cookie authentication on protected `/api/*` routes | `apps/api/src/config/env.ts` |
+| `SESSION_TTL_HOURS` | API | `168` | Session cookie lifetime in hours (`1`–`8760`, default 7 days) | `apps/api/src/config/env.ts` |
+| `AUTH_COOKIE_SECURE` | API | `false` | Force `Secure` flag on session cookies (auto-enabled on HTTPS) | `apps/api/src/config/env.ts` |
 | `AI_PROVIDER` | API | auto / `gemini` | Active provider (`groq` or `gemini`); auto-selects whichever key is present | `apps/api/src/config/env.ts:17` |
 | `GROQ_API_KEY` | API | `""` | Optional Groq API key (`gsk_...`) | `apps/api/src/config/env.ts:13` |
 | `GROQ_MODEL` | API | `openai/gpt-oss-120b` | Primary Groq model (pool rotates 3 models on `429`) | `apps/api/src/config/env.ts:41` |

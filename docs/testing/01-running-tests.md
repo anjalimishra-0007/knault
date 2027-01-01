@@ -2,7 +2,7 @@
 
 All automated tests run via **Vitest** across both workspaces (`apps/api` and `apps/web`) with zero real external AI API calls. The legacy root `tests/*.test.mjs` suite has been migrated into `apps/api/src/__tests__/`.
 
-*Last checked: 2026-12-29*
+*Last checked: 2027-01-01*
 
 ## Commands
 
@@ -34,6 +34,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `src/__tests__/lib/noteGenerator.test.ts` | 2 | Filename slugify and offline structured Markdown note generation |
 | `src/__tests__/services/stores.test.ts` | 5 | Temp-workspace persistence, prototype-key safety, cascade `deleteDocument` |
 | `src/__tests__/services/vectorStore.test.ts` | 2 | Local vector upsert, folder-scoped search, persistence, delete, corrupt backup & atomic save |
+| `src/__tests__/routes/auth.routes.test.ts` | 5 | `scrypt` password hashing, `ENABLE_AUTH` gating, `401` guards, signup/login/logout & expiry |
 | `src/__tests__/routes/documents.routes.test.ts` | 6 | Folder delete cleanup, validation, path traversal, multi-doc rebuild, AI-fail 502 guard, `totalPages` & clone safety |
 | `src/__tests__/routes/settings.routes.test.ts` | 1 | `GET`/`POST /api/settings/api-key` masking, save, select, remove |
 | `src/__tests__/routes/notes.routes.test.ts` | 3 | `404` checks, input validation, and offline `direct` note generation |
@@ -49,8 +50,8 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `apps/web/src/features/graph/parsePdfBlocks.test.ts` | node | 5 | Dividers, headings, normalized bullets, lists, code, pipe, aligned & mixed numeric tables |
 | `apps/web/src/features/graph/graphLayout.test.ts` | node | 4 | Auto-collapse threshold, column layout, orphan roots, popover z-index |
 | `apps/web/src/features/graph/StickyNoteComposer.test.tsx` | jsdom | 3 | Empty guard, color selection, trimmed submit, `Ctrl+Enter` & saving state |
-| `apps/web/src/features/auth/useAuthSession.test.tsx` | jsdom | 2 | `localStorage` restore/corruption handling, email/Google login, logout |
-| `apps/web/src/features/auth/AuthPage.test.tsx` | jsdom | 3 | Mode toggle, password visibility, validation, submit/Google/forgot handlers |
+| `apps/web/src/features/auth/useAuthSession.test.tsx` | jsdom | 4 | `localStorage` restore/corruption handling, server auth sync, signup/login/logout |
+| `apps/web/src/features/auth/AuthPage.test.tsx` | jsdom | 4 | Mode toggle, password visibility, validation, submit/Google/forgot handlers, server auth mode |
 | `apps/web/src/features/notes/CreatedNotesView.test.tsx` | jsdom | 1 | Combined title, folder and style search, unique options and reset |
 | `apps/web/src/features/notes/MakeNotesModal.test.tsx` | jsdom | 5 | Conditional offline banner, custom prompt trim/submit, generating guards, reset |
 | `apps/web/src/features/notes/parseMarkdown.test.ts` | node | 3 | Single-line fences, blank-line-less tables, prose `|` + `---` guard |
