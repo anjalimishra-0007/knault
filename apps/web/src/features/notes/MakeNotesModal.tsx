@@ -36,8 +36,12 @@ const STYLE_OPTIONS: Array<{
   },
 ];
 const MAX_CUSTOM_PROMPT_LENGTH = 2000;
-export function MakeNotesModal({
-  isOpen,
+export function MakeNotesModal(props: MakeNotesModalProps) {
+  if (!props.isOpen) return null;
+  return <MakeNotesModalContent {...props} />;
+}
+
+function MakeNotesModalContent({
   nodeLabel,
   isGenerating,
   onClose,
@@ -49,22 +53,12 @@ export function MakeNotesModal({
   const promptLength = trimmedPrompt.length;
   const isPromptOverLimit = promptLength > MAX_CUSTOM_PROMPT_LENGTH;
   useEffect(() => {
-    if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !isGenerating) onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, isGenerating, onClose]);
-
-  useEffect(() => {
-    if (isOpen) {
-      setStyle('medium');
-      setCustomPrompt('');
-    }
-  }, [isOpen]);
-
-  if (!isOpen) return null;
+  }, [isGenerating, onClose]);
 
   return (
     <div

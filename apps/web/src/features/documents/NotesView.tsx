@@ -37,7 +37,6 @@ export function NotesView({
 
   useEffect(() => {
     if (!hasProcessing) return;
-    setNow(Date.now());
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [hasProcessing]);

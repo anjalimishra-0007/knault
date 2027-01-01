@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   fetchApiKeyStatus,
   saveAiApiKey,
@@ -14,40 +14,55 @@ export function useApiKeySettings(
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [showKey, setShowKey] = useState(false);
   const [status, setStatus] = useState<ApiKeyStatus | null>(null);
-  const [isLoadingStatus, setIsLoadingStatus] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
 
+  const onQuotaStatusChangeRef = useRef(onQuotaStatusChange);
   useEffect(() => {
-    if (!isOpen) {
+    onQuotaStatusChangeRef.current = onQuotaStatusChange;
+  }, [onQuotaStatusChange]);
+
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  const [openGeneration, setOpenGeneration] = useState(() => (isOpen ? 1 : 0));
+  const [loadedGeneration, setLoadedGeneration] = useState(0);
+
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setOpenGeneration((g) => g + 1);
+      setFeedback(null);
+    } else {
       setApiKeyInput('');
       setShowKey(false);
-      return;
     }
+  }
+
+  const isLoadingStatus = isOpen && loadedGeneration !== openGeneration;
+
+  useEffect(() => {
+    if (!isOpen) return;
     let cancelled = false;
-    setIsLoadingStatus(true);
-    setFeedback(null);
     fetchApiKeyStatus()
       .then((res) => {
         if (!cancelled) {
           setStatus(res);
           setSelectedProvider(res.provider || 'groq');
-          onQuotaStatusChange?.(Boolean(res.quotaExceeded));
+          onQuotaStatusChangeRef.current?.(Boolean(res.quotaExceeded));
         }
       })
       .catch(() => {
         if (!cancelled) setStatus(null);
       })
       .finally(() => {
-        if (!cancelled) setIsLoadingStatus(false);
+        if (!cancelled) setLoadedGeneration(openGeneration);
       });
     return () => {
       cancelled = true;
     };
-  }, [isOpen]);
+  }, [isOpen, openGeneration]);
 
   const providerStatus =
     selectedProvider === 'groq' ? status?.groq : status?.gemini;

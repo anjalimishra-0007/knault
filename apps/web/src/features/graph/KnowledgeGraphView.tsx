@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Background, Controls, MiniMap, ReactFlow } from '@xyflow/react';
 import type {
   GeneratedNote,
@@ -44,7 +44,7 @@ export function KnowledgeGraphView({
   onBack,
 }: KnowledgeGraphViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(graph.nodes[0]?.id ?? null);
+  const [rawSelectedNodeId, setSelectedNodeId] = useState<string | null>(graph.nodes[0]?.id ?? null);
   const [activeTab, setActiveTab] = useState<ExplorerTab>('full');
   const [showRawText, setShowRawText] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
@@ -62,20 +62,20 @@ export function KnowledgeGraphView({
     return map;
   }, [graph.nodes]);
 
-  useEffect(() => {
-    setSelectedNodeId((prev) =>
-      prev && graph.nodes.some((n) => n.id === prev) ? prev : (graph.nodes[0]?.id ?? null),
-    );
-  }, [graph]);
+  const selectedNodeId =
+    rawSelectedNodeId && nodeById.has(rawSelectedNodeId)
+      ? rawSelectedNodeId
+      : (graph.nodes[0]?.id ?? null);
 
   const progress = useGraphProgress(graph.folderId, nodeById, childrenByParent);
+  const { setPanelHidden } = panel;
   const openStickyTab = useCallback(
     (nodeId: string) => {
       setSelectedNodeId(nodeId);
-      panel.setPanelHidden(false);
+      setPanelHidden(false);
       setActiveTab('sticky');
     },
-    [panel.setPanelHidden],
+    [setPanelHidden],
   );
   const sticky = useGraphStickyNotes(graph.folderId, selectedNodeId, openStickyTab);
   const flow = useGraphFlow({

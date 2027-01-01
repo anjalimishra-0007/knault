@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { Edge } from '@xyflow/react';
 import type { KnowledgeGraph, KnowledgeNode, StickyNote } from '@knowledge-vault/shared';
 import { computeMindMapLayout, getInitialCollapsedIds } from './graphLayout';
@@ -27,18 +27,23 @@ export function useGraphFlow({
   onToggleNotePopover,
   onCloseNotePopover,
 }: UseGraphFlowOptions) {
-  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() =>
-    getInitialCollapsedIds(graph.nodes),
+  const defaultCollapsedIds = useMemo(
+    () => getInitialCollapsedIds(graph.nodes),
+    [graph.nodes],
   );
+  const [collapsedState, setCollapsedState] = useState<{
+    graph: KnowledgeGraph;
+    ids: Set<string>;
+  }>(() => ({ graph, ids: defaultCollapsedIds }));
 
-  useEffect(() => {
-    setCollapsedIds(getInitialCollapsedIds(graph.nodes));
-  }, [graph]);
+  const collapsedIds =
+    collapsedState.graph === graph ? collapsedState.ids : defaultCollapsedIds;
 
   const expandAncestors = useCallback(
     (ids: Iterable<string>) => {
-      setCollapsedIds((prev) => {
-        const next = new Set(prev);
+      setCollapsedState((prev) => {
+        const base = prev.graph === graph ? prev.ids : defaultCollapsedIds;
+        const next = new Set(base);
         for (const id of ids) {
           let cursor = nodeById.get(id)?.parentNodeId ?? null;
           while (cursor) {
@@ -46,30 +51,37 @@ export function useGraphFlow({
             cursor = nodeById.get(cursor)?.parentNodeId ?? null;
           }
         }
-        return next;
+        return { graph, ids: next };
       });
     },
-    [nodeById],
+    [graph, defaultCollapsedIds, nodeById],
   );
 
-  const toggleCollapse = useCallback((nodeId: string) => {
-    setCollapsedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(nodeId)) next.delete(nodeId);
-      else next.add(nodeId);
-      return next;
-    });
-  }, []);
+  const toggleCollapse = useCallback(
+    (nodeId: string) => {
+      setCollapsedState((prev) => {
+        const base = prev.graph === graph ? prev.ids : defaultCollapsedIds;
+        const next = new Set(base);
+        if (next.has(nodeId)) next.delete(nodeId);
+        else next.add(nodeId);
+        return { graph, ids: next };
+      });
+    },
+    [graph, defaultCollapsedIds],
+  );
 
-  const expandAll = useCallback(() => setCollapsedIds(new Set()), []);
+  const expandAll = useCallback(
+    () => setCollapsedState({ graph, ids: new Set() }),
+    [graph],
+  );
 
   const collapseAll = useCallback(() => {
     const next = new Set<string>();
     for (const node of graph.nodes) {
       if (node.level >= 1 && childrenByParent.has(node.id)) next.add(node.id);
     }
-    setCollapsedIds(next);
-  }, [graph.nodes, childrenByParent]);
+    setCollapsedState({ graph, ids: next });
+  }, [graph, childrenByParent]);
 
   const { nodes: flowNodes, visibleIds, nodeColorMap } = useMemo(
     () =>
