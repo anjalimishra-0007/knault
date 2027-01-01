@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to **knault** (Knowledge Vault)! Every bug report, idea, documentation improvement, and pull request is welcome.
 
-> If you find **knault** useful, please give the repository a ⭐ **Star** on GitHub before contributing — it helps more learners and developers discover the project!
+> **Contributor Rule:** Before contributing or opening a pull request, please ⭐ **Star** the repository on GitHub — it helps more learners and developers discover **knault**!
 
 ---
 

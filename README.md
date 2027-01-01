@@ -163,7 +163,7 @@ Track what you have already studied and turn any topic into reusable notes witho
 
 ## Contributing
 
-Want to run **knault** locally, build the Electron desktop app, run tests, or submit a pull request? See [CONTRIBUTING.md](./CONTRIBUTING.md) for full setup and contribution guidelines.
+Before opening a pull request, please ⭐ **Star** the repository on GitHub. Want to run **knault** locally, build the Electron desktop app, run tests, or submit a pull request? See [CONTRIBUTING.md](./CONTRIBUTING.md) for full setup and contribution guidelines.
 
 
 ## License 
