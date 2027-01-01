@@ -55,7 +55,8 @@ export function GraphFloatingControls({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
-            placeholder="Search PDF chunks..."
+            placeholder="Search topics..."
+            aria-label="Search topics"
             className="w-36 xl:w-48 rounded-lg border border-slate-200/90 dark:border-slate-700/90 bg-white/90 dark:bg-slate-900/90 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 shadow-sm backdrop-blur-sm focus:border-indigo-500 focus:outline-none"
           />
           <button
