@@ -8,12 +8,26 @@ import {
   useGraphLevelColors,
 } from '../../features/graph/graphColorSettings';
 
+import {
+  DEFAULT_GRAPH_EDGE_STYLE,
+  GRAPH_EDGE_STYLE_OPTIONS,
+  resetGraphEdgeStyle,
+  setGraphEdgeStyle,
+  useGraphEdgeStyle,
+} from '../../features/graph/graphEdgeSettings';
+
 export function GraphTab() {
   const overrides = useGraphLevelColors();
+  const edgeStyle = useGraphEdgeStyle();
   const [draftHex, setDraftHex] = useState<Partial<Record<number, string>>>({});
   const [isNodeColorOpen, setIsNodeColorOpen] = useState(false);
+  const [isEdgeStyleOpen, setIsEdgeStyleOpen] = useState(false);
   const customCount = Object.keys(overrides).length;
+  const hasCustomEdgeStyle = edgeStyle !== DEFAULT_GRAPH_EDGE_STYLE;
+  const hasCustomSettings = customCount > 0 || hasCustomEdgeStyle;
   const hasCustomColors = customCount > 0;
+  const activeEdgeLabel =
+    GRAPH_EDGE_STYLE_OPTIONS.find((opt) => opt.value === edgeStyle)?.label ?? 'Curved';
 
   function handleColorPickerChange(level: number, value: string) {
     setDraftHex((prev) => ({ ...prev, [level]: value }));
@@ -39,6 +53,7 @@ export function GraphTab() {
   function handleReset() {
     setDraftHex({});
     resetGraphLevelColors();
+    resetGraphEdgeStyle();
   }
 
   return (
@@ -55,7 +70,7 @@ export function GraphTab() {
         <button
           type="button"
           onClick={handleReset}
-          disabled={!hasCustomColors}
+          disabled={!hasCustomSettings}
           className="shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           Reset
@@ -169,6 +184,76 @@ export function GraphTab() {
                     />
                   </div>
                 </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900/60">
+        <button
+          type="button"
+          aria-expanded={isEdgeStyleOpen}
+          aria-controls="graph-edge-style-panel"
+          onClick={() => setIsEdgeStyleOpen((prev) => !prev)}
+          className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                Edge Style
+              </span>
+              {hasCustomEdgeStyle && (
+                <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-300">
+                  {activeEdgeLabel}
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+              Choose curved, smooth step, or straight connectors
+            </p>
+          </div>
+          <svg
+            className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+              isEdgeStyleOpen ? 'rotate-180' : ''
+            }`}
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            aria-hidden="true"
+          >
+            <path d="M5 7.5L10 12.5L15 7.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+
+        {isEdgeStyleOpen && (
+          <div
+            id="graph-edge-style-panel"
+            role="radiogroup"
+            aria-label="Edge style"
+            className="grid grid-cols-1 sm:grid-cols-3 gap-2 border-t border-slate-200 dark:border-slate-800 p-3"
+          >
+            {GRAPH_EDGE_STYLE_OPTIONS.map((option) => {
+              const isSelected = edgeStyle === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => setGraphEdgeStyle(option.value)}
+                  className={`rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'border-blue-500 bg-blue-50/70 dark:bg-blue-500/15 text-blue-900 dark:text-blue-100'
+                      : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-800 dark:text-slate-200'
+                  }`}
+                >
+                  <span className="block text-xs font-medium">{option.label}</span>
+                  <span className="mt-0.5 block text-[10px] text-slate-500 dark:text-slate-400">
+                    {option.description}
+                  </span>
+                </button>
               );
             })}
           </div>

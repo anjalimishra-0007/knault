@@ -3,6 +3,7 @@ import type { Edge } from '@xyflow/react';
 import type { KnowledgeGraph, KnowledgeNode, StickyNote } from '@knowledge-vault/shared';
 import { computeMindMapLayout, getInitialCollapsedIds } from './graphLayout';
 import { resolveCustomNodeHex, useGraphLevelColors } from './graphColorSettings';
+import { useGraphEdgeStyle } from './graphEdgeSettings';
 import { NODE_COLOR_PALETTE, ROOT_NODE_COLOR } from './TreeNode';
 
 interface UseGraphFlowOptions {
@@ -111,6 +112,7 @@ export function useGraphFlow({
   );
 
   const colorOverrides = useGraphLevelColors();
+  const edgeStyle = useGraphEdgeStyle();
 
   const flowEdges: Edge[] = useMemo(
     () =>
@@ -130,7 +132,7 @@ export function useGraphFlow({
             id: e.id,
             source: e.source,
             target: e.target,
-            type: 'default',
+            type: edgeStyle,
             animated: false,
             style: {
               stroke: color,
@@ -139,7 +141,7 @@ export function useGraphFlow({
             },
           };
         }),
-    [graph.edges, visibleIds, nodeColorMap, nodeById, selectedNodeId, colorOverrides],
+    [graph.edges, visibleIds, nodeColorMap, nodeById, selectedNodeId, colorOverrides, edgeStyle],
   );
 
   return { flowNodes, flowEdges, nodeColorMap, expandAncestors, expandAll, collapseAll };

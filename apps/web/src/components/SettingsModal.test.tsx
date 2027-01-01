@@ -340,5 +340,27 @@ describe('SettingsModal', () => {
     });
     expect(window.localStorage.getItem('knault:graph-level-colors')).toBeNull();
     expect(resetBtn.disabled).toBe(true);
+
+    const edgeToggle = findButton(container, 'Edge Style');
+    expect(edgeToggle.getAttribute('aria-expanded')).toBe('false');
+    await act(async () => {
+      edgeToggle.click();
+    });
+    expect(edgeToggle.getAttribute('aria-expanded')).toBe('true');
+
+    const straightOption = findButton(container, 'Straight');
+    await act(async () => {
+      straightOption.click();
+    });
+    expect(straightOption.getAttribute('aria-checked')).toBe('true');
+    expect(window.localStorage.getItem('knault:graph-edge-style')).toBe('straight');
+    expect(resetBtn.disabled).toBe(false);
+
+    await act(async () => {
+      resetBtn.click();
+    });
+    expect(window.localStorage.getItem('knault:graph-edge-style')).toBeNull();
+    expect(findButton(container, 'Curved').getAttribute('aria-checked')).toBe('true');
+    expect(resetBtn.disabled).toBe(true);
   });
 });
