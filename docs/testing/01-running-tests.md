@@ -23,7 +23,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 
 | Test File | Tests | Covers |
 | --- | --- | --- |
-| `src/__tests__/lib/chunkerAndTree.test.ts` | 4 | `chunkPages`, `finalizeTree`, and `slugifyFilename` |
+| `src/__tests__/lib/chunkerAndTree.test.ts` | 8 | `chunkPages`, `finalizeTree` (incl. parent cycles, 100+ children grouping, trailing-item merge), and `slugifyFilename` |
 | `src/__tests__/lib/embedder.test.ts` | 2 | Deterministic L2-normalized local hash embeddings |
 | `src/__tests__/lib/env.test.ts` | 3 | `.env` load precedence (`process.env` > `apps/api/.env` > root `../../.env`) |
 | `src/__tests__/lib/errorHandler.test.ts` | 7 | `headersSent` guard, `MulterError` (`413`/`400`), `4xx` passthrough, `5xx` redaction |
