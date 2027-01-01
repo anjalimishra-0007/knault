@@ -53,6 +53,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `apps/web/src/features/graph/pdfTableRows.test.ts` | node | 23 | Token shape classification, row padding, column shape inference/consistency, sequential and fallback row splitting, context header ordering |
 | `apps/web/src/features/graph/graphLayout.test.ts` | node | 4 | Auto-collapse threshold, column layout, orphan roots, popover z-index |
 | `apps/web/src/features/graph/StickyNoteComposer.test.tsx` | jsdom | 3 | Empty guard, color selection, trimmed submit, `Ctrl+Enter` & saving state |
+| `apps/web/src/features/graph/StickyNoteCard.test.tsx` | jsdom | 4 | Content/timestamp/color styling, edit mode save/blank guard/cancel, color change & delete callbacks |
 | `apps/web/src/features/graph/stickyNoteStyles.test.ts` | node | 6 | Unique color order, non-empty style metadata, key alignment, date formatting & invalid-date handling |
 | `apps/web/src/features/auth/useAuthSession.test.tsx` | jsdom | 4 | `localStorage` restore/corruption handling, server auth sync, signup/login/logout |
 | `apps/web/src/features/auth/AuthPage.test.tsx` | jsdom | 4 | Mode toggle, password visibility, validation, submit/Google/forgot handlers, server auth mode |
