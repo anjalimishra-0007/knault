@@ -48,6 +48,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `apps/web/src/features/documents/uploadValidation.test.ts` | node | 6 | Extension validation, legacy `.ppt` error priority, deduplication |
 | `apps/web/src/features/documents/UploadModal.test.tsx` | jsdom | 5 | Folder mode toggle, `initialFolderId`, file errors/removal, state preserved across `folders` updates |
 | `apps/web/src/features/graph/parsePdfBlocks.test.ts` | node | 5 | Dividers, headings, normalized bullets, lists, code, pipe, aligned & mixed numeric tables |
+| `apps/web/src/features/graph/pdfBlockHelpers.test.ts` | node | 42 | Glyph and whitespace cleanup, hyphenated line joins, heading rules and limits, SQL and code line detection |
 | `apps/web/src/features/graph/graphLayout.test.ts` | node | 4 | Auto-collapse threshold, column layout, orphan roots, popover z-index |
 | `apps/web/src/features/graph/StickyNoteComposer.test.tsx` | jsdom | 3 | Empty guard, color selection, trimmed submit, `Ctrl+Enter` & saving state |
 | `apps/web/src/features/auth/useAuthSession.test.tsx` | jsdom | 4 | `localStorage` restore/corruption handling, server auth sync, signup/login/logout |
