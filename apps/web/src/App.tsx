@@ -1,12 +1,17 @@
+import { lazy, Suspense } from 'react';
 import { ENABLE_WEB_AUTH_LANDING } from './config/appMode';
 import { AuthPage } from './features/auth/AuthPage';
 import { LandingPage } from './features/auth/LandingPage';
 import { useAuthSession } from './features/auth/useAuthSession';
 import { NotesView } from './features/documents/NotesView';
-import { KnowledgeGraphView } from './features/graph/KnowledgeGraphView';
 import { CreatedNotesView } from './features/notes/CreatedNotesView';
 import { useVaultState } from './hooks/useVaultState';
 import { AppLayout } from './layouts/AppLayout';
+
+const KnowledgeGraphView = lazy(async () => {
+  const module = await import('./features/graph/KnowledgeGraphView');
+  return { default: module.KnowledgeGraphView };
+});
 
 export function App() {
   const auth = useAuthSession();
@@ -45,18 +50,20 @@ export function App() {
       }
     >
       {vault.activeGraph ? (
-        <KnowledgeGraphView
-          key={vault.activeGraph.folderId}
-          graph={vault.activeGraph}
-          sidebarCollapsed={vault.sidebarCollapsed}
-          defaultDocumentId={
-            vault.folders.find((f) => f.id === vault.activeGraph?.folderId)
-              ?.documents[0]?.id ?? null
-          }
-          onMakeNotes={vault.handleMakeNotes}
-          onOpenCreatedNotes={vault.handleOpenCreatedNotes}
-          onBack={() => vault.setActiveGraph(null)}
-        />
+        <Suspense fallback={<p role="status">Loading graph...</p>}>
+          <KnowledgeGraphView
+            key={vault.activeGraph.folderId}
+            graph={vault.activeGraph}
+            sidebarCollapsed={vault.sidebarCollapsed}
+            defaultDocumentId={
+              vault.folders.find((f) => f.id === vault.activeGraph?.folderId)
+                ?.documents[0]?.id ?? null
+            }
+            onMakeNotes={vault.handleMakeNotes}
+            onOpenCreatedNotes={vault.handleOpenCreatedNotes}
+            onBack={() => vault.setActiveGraph(null)}
+          />
+        </Suspense>
       ) : vault.activeSection === 'created-notes' ? (
         <CreatedNotesView
           notes={vault.createdNotes}
