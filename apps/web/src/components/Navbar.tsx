@@ -1,6 +1,6 @@
 import { Logo } from './Logo';
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark' | 'midnight-violet';
 
 interface NavbarProps {
   sidebarCollapsed?: boolean;

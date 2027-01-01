@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ThemeMode } from './Navbar';
 import { ApiKeyTab } from './settings/ApiKeyTab';
 import { AppearanceTab } from './settings/AppearanceTab';
 import { ShortcutsTab } from './settings/ShortcutsTab';
@@ -8,8 +9,8 @@ type SettingsTab = 'appearance' | 'api' | 'shortcuts';
 
 interface SettingsModalProps {
   isOpen: boolean;
-  theme: 'light' | 'dark';
-  onSetTheme: (theme: 'light' | 'dark') => void;
+  theme: ThemeMode;
+  onSetTheme: (theme: ThemeMode) => void;
   onQuotaStatusChange?: (exceeded: boolean) => void;
   onClose: () => void;
 }

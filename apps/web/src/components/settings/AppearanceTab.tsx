@@ -1,8 +1,9 @@
+import type { ThemeMode } from '../Navbar';
 import { ThemePreviewCard } from './ThemePreviewCard';
 
 interface AppearanceTabProps {
-  theme: 'light' | 'dark';
-  onSetTheme: (theme: 'light' | 'dark') => void;
+  theme: ThemeMode;
+  onSetTheme: (theme: ThemeMode) => void;
 }
 
 export function AppearanceTab({ theme, onSetTheme }: AppearanceTabProps) {
@@ -17,7 +18,7 @@ export function AppearanceTab({ theme, onSetTheme }: AppearanceTabProps) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
         <ThemePreviewCard
           variant="light"
           selected={theme === 'light'}
@@ -27,6 +28,11 @@ export function AppearanceTab({ theme, onSetTheme }: AppearanceTabProps) {
           variant="dark"
           selected={theme === 'dark'}
           onSelect={() => onSetTheme('dark')}
+        />
+        <ThemePreviewCard
+          variant="midnight-violet"
+          selected={theme === 'midnight-violet'}
+          onSelect={() => onSetTheme('midnight-violet')}
         />
       </div>
     </div>

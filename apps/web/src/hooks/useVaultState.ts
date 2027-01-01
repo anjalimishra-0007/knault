@@ -29,7 +29,10 @@ const SIDEBAR_COLLAPSE_THRESHOLD = 110;
 function loadInitialTheme(): ThemeMode {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    return saved === 'light' ? 'light' : 'dark';
+    if (saved === 'light' || saved === 'midnight-violet') {
+      return saved;
+    }
+    return 'dark';
   } catch {
     return 'dark';
   }
@@ -70,20 +73,20 @@ export function useVaultState() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    const isDark = theme === 'dark' || theme === 'midnight-violet';
+    root.classList.toggle('dark', isDark);
+    root.dataset.theme = theme;
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // ignore storage errors
     }
     const desktop = (
-      window as { knaultDesktop?: { setTitleBarTheme?: (t: ThemeMode) => void } }
+      window as {
+        knaultDesktop?: { setTitleBarTheme?: (t: 'light' | 'dark') => void };
+      }
     ).knaultDesktop;
-    desktop?.setTitleBarTheme?.(theme);
+    desktop?.setTitleBarTheme?.(isDark ? 'dark' : 'light');
   }, [theme]);
 
   useEffect(() => {
@@ -177,7 +180,7 @@ export function useVaultState() {
   );
 
   const handleToggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
   const handleOpenUpload = (folderId: string | null = null) => {
