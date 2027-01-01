@@ -11,6 +11,7 @@ import { GraphExplorerPanel } from './GraphExplorerPanel';
 import type { ExplorerTab } from './GraphExplorerHeader';
 import { GraphExportMenu } from './GraphExportMenu';
 import { GraphFloatingControls } from './GraphFloatingControls';
+import { resolveCustomNodeHex, useGraphLevelColors } from './graphColorSettings';
 import { NODE_COLOR_PALETTE, ROOT_NODE_COLOR, TreeNode } from './TreeNode';
 import { useGraphFlow } from './useGraphFlow';
 import { useGraphPanelResize } from './useGraphPanelResize';
@@ -48,6 +49,7 @@ export function KnowledgeGraphView({
   const [activeTab, setActiveTab] = useState<ExplorerTab>('full');
   const [showRawText, setShowRawText] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const colorOverrides = useGraphLevelColors();
 
   const panel = useGraphPanelResize(containerRef);
   const nodeById = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph.nodes]);
@@ -130,6 +132,9 @@ export function KnowledgeGraphView({
             zoomable
             pannable
             nodeColor={(node) => {
+              const depth = nodeById.get(node.id)?.level ?? 1;
+              const customHex = resolveCustomNodeHex(depth, colorOverrides);
+              if (customHex) return customHex;
               const colorIdx = flow.nodeColorMap.get(node.id) ?? -1;
               return colorIdx < 0
                 ? ROOT_NODE_COLOR.minimap

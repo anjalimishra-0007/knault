@@ -2,7 +2,7 @@ import type { Edge } from '@xyflow/react';
 import type { KnowledgeGraph, KnowledgeNode } from '@knowledge-vault/shared';
 import type { FlowTreeNode } from './TreeNode';
 import { getNodeSlotHeight, getNodeWidth } from './graphLayout';
-import { EXPORT_PALETTE, getNodeColorTheme } from './treeNodeTheme';
+import { getEffectiveExportPalette, getEffectiveNodeShades } from './graphColorSettings';
 
 function slugifyName(name: string): string {
   return (
@@ -175,7 +175,7 @@ export function exportGraphAsPng(
     const isRoot = node.data.depth === 0;
     // The canvas colours a node by its depth (graphLayout hands depth - 1 to the palette), so reuse the same
     // lookup here: a box and the edge into it then always land on the same palette entry (#4).
-    const palette = getNodeColorTheme(node.data.depth, node.data.colorIndex).shades;
+    const palette = getEffectiveNodeShades(node.data.depth, node.data.colorIndex);
 
     const fill = isRoot
       ? palette.darkBg
@@ -467,7 +467,7 @@ export function exportGraphAsHtml(graph: KnowledgeGraph): void {
   </main>
   <script>
     const DATA = ${safePayload};
-    const PALETTE = ${JSON.stringify(EXPORT_PALETTE)};
+    const PALETTE = ${JSON.stringify(getEffectiveExportPalette())};
 
     const byId = new Map(DATA.nodes.map(n => [n.id, n]));
     const childrenMap = new Map();

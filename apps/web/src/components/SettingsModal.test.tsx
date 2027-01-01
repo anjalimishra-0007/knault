@@ -289,4 +289,40 @@ describe('SettingsModal', () => {
     });
     expect(onSetTheme).toHaveBeenCalledWith('midnight-violet');
   });
+
+  it('switches to the Graph tab, customizes a level color, and resets to defaults', async () => {
+    window.localStorage.clear();
+    mockedFetchStatus.mockResolvedValueOnce(makeStatus());
+    await renderModal();
+
+    const buttons = Array.from(container.querySelectorAll('aside button')).map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(buttons).toEqual(['Appearance', 'API Key', 'Shortcuts', 'Graph']);
+
+    await act(async () => {
+      findButton(container, 'Graph').click();
+    });
+
+    const resetBtn = findButton(container, 'Reset');
+    expect(resetBtn.disabled).toBe(true);
+
+    const level1Hex = container.querySelector(
+      'input[aria-label="Level 1 hex color"]',
+    ) as HTMLInputElement;
+    await act(async () => {
+      setValue(level1Hex, '#ff5500');
+    });
+
+    expect(window.localStorage.getItem('knault:graph-level-colors')).toBe(
+      JSON.stringify({ 1: '#ff5500' }),
+    );
+    expect(resetBtn.disabled).toBe(false);
+
+    await act(async () => {
+      resetBtn.click();
+    });
+    expect(window.localStorage.getItem('knault:graph-level-colors')).toBeNull();
+    expect(resetBtn.disabled).toBe(true);
+  });
 });
