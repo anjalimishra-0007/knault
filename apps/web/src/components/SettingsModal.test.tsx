@@ -275,4 +275,18 @@ describe('SettingsModal', () => {
     });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('lists Midnight Violet preset in Appearance and notifies on selection', async () => {
+    mockedFetchStatus.mockResolvedValueOnce(makeStatus());
+    const { onSetTheme } = await renderModal({ theme: 'midnight-violet' });
+
+    const midnightBtn = findButton(container, 'Midnight Violet');
+    expect(midnightBtn.className).toContain('border-indigo-500');
+    expect(midnightBtn.querySelector('svg')).not.toBeNull();
+
+    await act(async () => {
+      midnightBtn.click();
+    });
+    expect(onSetTheme).toHaveBeenCalledWith('midnight-violet');
+  });
 });

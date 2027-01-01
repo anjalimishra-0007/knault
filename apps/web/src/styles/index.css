@@ -46,6 +46,37 @@
   --color-indigo-700: #2a3749;
 }
 
+/* Black / Midnight Violet dark preset */
+:root[data-theme="midnight-violet"] {
+  --bg: #15121a;
+  --bg-shape: #1c191f;
+  --bg-shape-alt: #1f1b23;
+  --surface: #222128;
+  --border: #39383f;
+  --card-shadow: #14131a;
+  --text-heading: #ffffff;
+  --text-body: #cecdd4;
+  --primary: #b578ff;
+  --primary-text: #ffffff;
+
+  --color-slate-950: #15121a;
+  --color-slate-900: #1c191f;
+  --color-slate-800: #222128;
+  --color-slate-700: #39383f;
+  --color-slate-600: #54525d;
+  --color-slate-400: #cecdd4;
+  --color-slate-200: #e6e4ec;
+  --color-slate-100: #ffffff;
+  --color-white: #ffffff;
+
+  --color-indigo-200: #e4ccff;
+  --color-indigo-300: #cfa3ff;
+  --color-indigo-400: #b578ff;
+  --color-indigo-500: #b578ff;
+  --color-indigo-600: #9b5de5;
+  --color-indigo-700: #7e42c4;
+}
+
 @keyframes knault-breathe {
   0%,
   100% {
@@ -119,4 +150,18 @@
   display: none;
   width: 0;
   height: 0;
+}
+
+:root[data-theme="midnight-violet"] {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #39383f #15121a;
+}
+
+:root[data-theme="midnight-violet"] ::-webkit-scrollbar-thumb {
+  background-color: #39383f;
+}
+
+:root[data-theme="midnight-violet"] ::-webkit-scrollbar-thumb:hover {
+  background-color: #54525d;
 }

@@ -20,3 +20,14 @@
   --xy-minimap-background-color-default: #212730;
   --xy-minimap-mask-background-color-default: rgba(28, 33, 41, 0.72);
 }
+
+:root[data-theme="midnight-violet"] .react-flow {
+  --xy-background-color-default: #15121a;
+  --xy-background-pattern-dots-color-default: #39383f;
+  --xy-controls-button-background-color-default: #222128;
+  --xy-controls-button-background-color-hover-default: #2c2a34;
+  --xy-controls-button-color-default: #cecdd4;
+  --xy-controls-button-border-color-default: #39383f;
+  --xy-minimap-background-color-default: #1c191f;
+  --xy-minimap-mask-background-color-default: rgba(21, 18, 26, 0.72);
+}

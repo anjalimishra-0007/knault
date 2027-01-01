@@ -1,7 +1,8 @@
 import { Logo } from '../../components/Logo';
+import type { ThemeMode } from '../../components/Navbar';
 
 interface LandingPageProps {
-  theme: 'light' | 'dark';
+  theme: ThemeMode;
   onToggleTheme: () => void;
   onGoToLogin: () => void;
   onGoToSignup: () => void;
@@ -13,6 +14,8 @@ export function LandingPage({
   onGoToLogin,
   onGoToSignup,
 }: LandingPageProps) {
+  const isDark = theme === 'dark' || theme === 'midnight-violet';
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       {/* Simple Top Navbar */}
@@ -28,10 +31,10 @@ export function LandingPage({
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
             className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            {theme === 'dark' ? (
+            {isDark ? (
               <svg className="h-3.5 w-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
@@ -40,7 +43,7 @@ export function LandingPage({
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
               </svg>
             )}
-            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+            <span>{isDark ? 'Light' : 'Dark'}</span>
           </button>
 
           <button
