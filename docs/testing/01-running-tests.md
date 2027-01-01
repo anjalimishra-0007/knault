@@ -34,6 +34,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `src/__tests__/lib/noteGenerator.test.ts` | 2 | Filename slugify and offline structured Markdown note generation |
 | `src/__tests__/services/contentService.test.ts` | 4 | Heading trimming, cross-document isolation, effective ranges and the 25-page display limit |
 | `src/__tests__/services/stores.test.ts` | 5 | Temp-workspace persistence, prototype-key safety, cascade `deleteDocument` |
+| `src/__tests__/services/stickyNoteStore.test.ts` | 7 | CRUD, trimming/color fallback, folder & node scoping, persistence across reloads, missing IDs, prototype keys & corrupt JSON recovery |
 | `src/__tests__/services/vectorStore.test.ts` | 2 | Local vector upsert, folder-scoped search, persistence, delete, corrupt backup & atomic save |
 | `src/__tests__/routes/auth.routes.test.ts` | 5 | `scrypt` password hashing, `ENABLE_AUTH` gating, `401` guards, signup/login/logout & expiry |
 | `src/__tests__/routes/documents.routes.test.ts` | 6 | Folder delete cleanup, validation, path traversal, multi-doc rebuild, AI-fail 502 guard, `totalPages` & clone safety |
