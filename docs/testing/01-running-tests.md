@@ -59,6 +59,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `apps/web/src/components/SettingsModal.test.tsx` | jsdom | 4 | Tab/modal state, mocked API status/save/select payloads, quota & `.env` guards |
 | `apps/web/src/components/ConfirmDeleteModal.test.tsx` | jsdom | 5 | Closed state, dialog `role`/`aria-modal` and text, Yes/No handlers, `Escape` key, backdrop vs dialog click |
 | `apps/web/src/lib/format.test.ts` | node | 29 | File size formatting, date formatting and invalid date fallback, ID prefix and uniqueness, file badges, case-insensitive extensions, unknown extension fallback |
+| `apps/web/src/lib/shortcuts.test.ts` | jsdom | 9 | `isEditableTarget` (null/non-HTMLElement, form controls, `contenteditable` & nested children, non-editable elements) and `APP_SHORTCUTS` uniqueness & required fields |
 
 
 ## CI Workflow
