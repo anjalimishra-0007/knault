@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { GeneratedNote, NoteStyle } from '@knowledge-vault/shared';
 
 export function useMakeNotesAction(
@@ -17,11 +17,13 @@ export function useMakeNotesAction(
     filename: string;
   } | null>(null);
   const [makeNotesError, setMakeNotesError] = useState<string | null>(null);
+  const [prevSelectedNodeId, setPrevSelectedNodeId] = useState(selectedNodeId);
 
-  useEffect(() => {
+  if (prevSelectedNodeId !== selectedNodeId) {
+    setPrevSelectedNodeId(selectedNodeId);
     setCreatedNoteFeedback(null);
     setMakeNotesError(null);
-  }, [selectedNodeId]);
+  }
 
   const confirmMakeNotes = async (options: { style: NoteStyle; customPrompt: string }) => {
     if (!selectedNodeId || isMakingNotes) return;

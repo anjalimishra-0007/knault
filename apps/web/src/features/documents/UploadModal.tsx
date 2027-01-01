@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { SubjectFolder } from '@knowledge-vault/shared';
 import { UploadDropzone } from './UploadDropzone';
 import { UploadFileList } from './UploadFileList';
@@ -18,56 +18,39 @@ interface UploadModalProps {
   }) => void;
 }
 
-export function UploadModal({
-  isOpen,
+export function UploadModal(props: UploadModalProps) {
+  if (!props.isOpen) return null;
+  return <UploadModalContent {...props} />;
+}
+
+function UploadModalContent({
   folders,
   initialFolderId = null,
   onClose,
   onUpload,
 }: UploadModalProps) {
-  const [mode, setMode] = useState<'existing' | 'new'>(
-    folders.length > 0 ? 'existing' : 'new',
+  const hasInitialFolder = Boolean(
+    initialFolderId && folders.some((f) => f.id === initialFolderId),
   );
-  const [selectedFolderId, setSelectedFolderId] = useState<string>(
-    initialFolderId ?? folders[0]?.id ?? '',
+  const [mode, setMode] = useState<'existing' | 'new'>(() =>
+    hasInitialFolder || folders.length > 0 ? 'existing' : 'new',
   );
+  const [selectedFolderId, setSelectedFolderId] = useState<string>(() => {
+    if (hasInitialFolder && initialFolderId) return initialFolderId;
+    return folders[0]?.id ?? '';
+  });
   const [newFolderName, setNewFolderName] = useState('');
   const [newFolderDescription, setNewFolderDescription] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    const justOpened = isOpen && !wasOpenRef.current;
-    wasOpenRef.current = isOpen;
-    if (!justOpened) return;
-
-    if (initialFolderId && folders.some((f) => f.id === initialFolderId)) {
-      setMode('existing');
-      setSelectedFolderId(initialFolderId);
-    } else if (folders.length > 0) {
-      setMode('existing');
-      setSelectedFolderId(folders[0].id);
-    } else {
-      setMode('new');
-      setSelectedFolderId('');
-    }
-    setNewFolderName('');
-    setNewFolderDescription('');
-    setFiles([]);
-    setError(null);
-  }, [isOpen, initialFolderId, folders]);
-
-  useEffect(() => {
-    if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  }, [onClose]);
 
   const handleFilesAdded = (incoming: FileList | File[]) => {
     const result = partitionIncomingFiles(incoming);

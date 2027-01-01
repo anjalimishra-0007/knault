@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { KnowledgeGraph, KnowledgeNode, NodeContentResponse } from '@knowledge-vault/shared';
 import { fetchDocumentPage, fetchNodeContent } from '../../lib/api';
@@ -10,93 +10,122 @@ export function useNodeContent(
   selectedDocId: string | null,
   isPagesTabActive: boolean,
 ) {
-  const contentCacheRef = useRef(new Map<string, NodeContentResponse>());
-  const [nodeContent, setNodeContent] = useState<NodeContentResponse | null>(null);
-  const [contentLoading, setContentLoading] = useState(false);
-  const [contentError, setContentError] = useState<string | null>(null);
+  const [contentCache, setContentCache] = useState<{
+    graph: KnowledgeGraph;
+    entries: Record<string, NodeContentResponse>;
+  }>(() => ({ graph, entries: {} }));
+  const [contentErrorState, setContentErrorState] = useState<{
+    graph: KnowledgeGraph;
+    nodeId: string;
+    message: string;
+  } | null>(null);
 
-  const [browsePageNum, setBrowsePageNum] = useState(1);
-  const [pageInput, setPageInput] = useState('1');
-  const [rawPage, setRawPage] = useState<DocumentPageResponse | null>(null);
-  const [rawPageLoading, setRawPageLoading] = useState(false);
-  const [rawPageError, setRawPageError] = useState<string | null>(null);
+  const selectedNodeKey = selectedNode?.id ?? null;
+  const defaultPageNum =
+    selectedNode?.pageRange?.start ?? selectedNode?.references[0]?.pageNumber ?? 1;
+  const [pageOverride, setPageOverride] = useState<{
+    nodeKey: string | null;
+    pageNum: number;
+  } | null>(null);
+  const [pageInputOverride, setPageInputOverride] = useState<{
+    nodeKey: string | null;
+    value: string;
+  } | null>(null);
+
+  const browsePageNum =
+    pageOverride?.nodeKey === selectedNodeKey ? pageOverride.pageNum : defaultPageNum;
+  const pageInput =
+    pageInputOverride?.nodeKey === selectedNodeKey
+      ? pageInputOverride.value
+      : String(defaultPageNum);
+
+  const [rawPageResult, setRawPageResult] = useState<{
+    key: string;
+    data: DocumentPageResponse | null;
+    error: string | null;
+  } | null>(null);
+
+  const activeEntries = contentCache.graph === graph ? contentCache.entries : {};
+  const nodeContent = selectedNode ? (activeEntries[selectedNode.id] ?? null) : null;
+  const contentError =
+    selectedNode &&
+    contentErrorState &&
+    contentErrorState.graph === graph &&
+    contentErrorState.nodeId === selectedNode.id
+      ? contentErrorState.message
+      : null;
+  const contentLoading = Boolean(selectedNode && !nodeContent && !contentError);
 
   useEffect(() => {
-    contentCacheRef.current.clear();
-  }, [graph]);
-
-  useEffect(() => {
-    if (!selectedNode) {
-      setNodeContent(null);
-      return;
-    }
-
-    const startPage =
-      selectedNode.pageRange?.start ?? selectedNode.references[0]?.pageNumber ?? 1;
-    setBrowsePageNum(startPage);
-    setPageInput(String(startPage));
-
-    const cached = contentCacheRef.current.get(selectedNode.id);
-    if (cached) {
-      setNodeContent(cached);
-      setContentError(null);
-      setContentLoading(false);
-      return;
-    }
+    if (!selectedNode || nodeContent) return;
 
     let cancelled = false;
-    setContentLoading(true);
-    setContentError(null);
-
     fetchNodeContent(graph.folderId, selectedNode.id)
       .then((res) => {
         if (cancelled) return;
-        contentCacheRef.current.set(selectedNode.id, res);
-        setNodeContent(res);
+        setContentCache((prev) => ({
+          graph,
+          entries: {
+            ...(prev.graph === graph ? prev.entries : {}),
+            [selectedNode.id]: res,
+          },
+        }));
       })
       .catch((err) => {
         if (cancelled) return;
-        setContentError(
-          err instanceof Error ? err.message : 'Failed to load full PDF content.',
-        );
-      })
-      .finally(() => {
-        if (!cancelled) setContentLoading(false);
+        setContentErrorState({
+          graph,
+          nodeId: selectedNode.id,
+          message:
+            err instanceof Error ? err.message : 'Failed to load full PDF content.',
+        });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [graph.folderId, selectedNode]);
+  }, [graph, selectedNode, nodeContent]);
+
+  const pageRequestKey =
+    isPagesTabActive && selectedDocId ? `${selectedDocId}:${browsePageNum}` : null;
 
   useEffect(() => {
-    if (!isPagesTabActive || !selectedDocId) return;
+    if (!pageRequestKey || !selectedDocId) return;
 
     let cancelled = false;
-    setRawPageLoading(true);
-    setRawPageError(null);
-
     fetchDocumentPage(selectedDocId, browsePageNum)
       .then((res) => {
-        if (!cancelled) setRawPage(res);
+        if (!cancelled) {
+          setRawPageResult({ key: pageRequestKey, data: res, error: null });
+        }
       })
       .catch((err) => {
         if (!cancelled) {
-          setRawPageError(err instanceof Error ? err.message : 'Failed to load page.');
+          setRawPageResult((prev) => ({
+            key: pageRequestKey,
+            data: prev?.data ?? null,
+            error: err instanceof Error ? err.message : 'Failed to load page.',
+          }));
         }
-      })
-      .finally(() => {
-        if (!cancelled) setRawPageLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [isPagesTabActive, selectedDocId, browsePageNum]);
+  }, [pageRequestKey, selectedDocId, browsePageNum]);
+
+  const rawPage = rawPageResult?.data ?? null;
+  const rawPageError =
+    rawPageResult?.key === pageRequestKey ? rawPageResult.error : null;
+  const rawPageLoading = Boolean(pageRequestKey && rawPageResult?.key !== pageRequestKey);
+
+  const setPageInput = (value: string) => {
+    setPageInputOverride({ nodeKey: selectedNodeKey, value });
+  };
 
   const goToPage = (pageNumber: number) => {
-    setBrowsePageNum(pageNumber);
-    setPageInput(String(pageNumber));
+    setPageOverride({ nodeKey: selectedNodeKey, pageNum: pageNumber });
+    setPageInputOverride({ nodeKey: selectedNodeKey, value: String(pageNumber) });
   };
 
   const handlePageJump = (e: FormEvent) => {
@@ -104,7 +133,7 @@ export function useNodeContent(
     const parsed = Number(pageInput);
     const maxPages = rawPage?.totalPages ?? graph.totalPages ?? 9999;
     if (Number.isFinite(parsed) && parsed >= 1 && parsed <= maxPages) {
-      setBrowsePageNum(Math.floor(parsed));
+      setPageOverride({ nodeKey: selectedNodeKey, pageNum: Math.floor(parsed) });
     }
   };
 

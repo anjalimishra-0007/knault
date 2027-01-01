@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { GeneratedNote } from '@knowledge-vault/shared';
 import { triggerMarkdownDownload } from '../../lib/api';
 import { formatShortDate } from '../../lib/format';
@@ -11,104 +11,119 @@ interface CreatedNotesViewProps {
   onDeleteNote: (noteId: string) => void;
 }
 
+function CreatedNoteDetail({
+  note,
+  onSelectNote,
+  onDeleteNote,
+}: {
+  note: GeneratedNote;
+  onSelectNote: (noteId: string | null) => void;
+  onDeleteNote: (noteId: string) => void;
+}) {
+  const [showRaw, setShowRaw] = useState(false);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div>
+          <button
+            type="button"
+            onClick={() => onSelectNote(null)}
+            className="mb-2 inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+          >
+            <svg
+              className="h-3.5 w-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            All Created Notes
+          </button>
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
+            {note.title}
+          </h1>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            {note.folderName} • {note.filename} • Created{' '}
+            {formatShortDate(note.createdAt)}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowRaw((prev) => !prev)}
+            className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            {showRaw ? 'Preview' : 'Raw .md'}
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              triggerMarkdownDownload(note.filename, note.markdown)
+            }
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 transition-colors cursor-pointer"
+          >
+            <svg
+              className="h-3.5 w-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"
+              />
+            </svg>
+            Download .md
+          </button>
+          <button
+            type="button"
+            onClick={() => onDeleteNote(note.id)}
+            className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-300 transition-colors cursor-pointer"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-6">
+        {showRaw ? (
+          <pre className="text-xs leading-relaxed font-mono text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words">
+            {note.markdown}
+          </pre>
+        ) : (
+          <MarkdownView markdown={note.markdown} />
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function CreatedNotesView({
   notes,
   selectedNoteId,
   onSelectNote,
   onDeleteNote,
 }: CreatedNotesViewProps) {
-  const [showRaw, setShowRaw] = useState(false);
-
   const [query, setQuery] = useState('');
   const [folder, setFolder] = useState('');
-
-  useEffect(() => {
-    setShowRaw(false);
-  }, [selectedNoteId]);
 
   const activeNote =
     notes.find((n) => n.id === selectedNoteId) ?? null;
 
   if (activeNote) {
     return (
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-          <div>
-            <button
-              type="button"
-              onClick={() => onSelectNote(null)}
-              className="mb-2 inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-              All Created Notes
-            </button>
-            <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
-              {activeNote.title}
-            </h1>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              {activeNote.folderName} • {activeNote.filename} • Created{' '}
-              {formatShortDate(activeNote.createdAt)}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowRaw((prev) => !prev)}
-              className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              {showRaw ? 'Preview' : 'Raw .md'}
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                triggerMarkdownDownload(activeNote.filename, activeNote.markdown)
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 transition-colors cursor-pointer"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"
-                />
-              </svg>
-              Download .md
-            </button>
-            <button
-              type="button"
-              onClick={() => onDeleteNote(activeNote.id)}
-              className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-300 transition-colors cursor-pointer"
-            >
-              Delete
-            </button>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-6">
-          {showRaw ? (
-            <pre className="text-xs leading-relaxed font-mono text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words">
-              {activeNote.markdown}
-            </pre>
-          ) : (
-            <MarkdownView markdown={activeNote.markdown} />
-          )}
-        </div>
-      </div>
+      <CreatedNoteDetail
+        key={activeNote.id}
+        note={activeNote}
+        onSelectNote={onSelectNote}
+        onDeleteNote={onDeleteNote}
+      />
     );
   }
 

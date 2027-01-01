@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { KnowledgeNode } from '@knowledge-vault/shared';
 
 function loadCompletedIds(storageKey: string): Set<string> {
@@ -17,19 +17,23 @@ export function useGraphProgress(
   childrenByParent: Map<string, KnowledgeNode[]>,
 ) {
   const storageKey = `knowledge-vault-read-nodes-v1:${folderId}`;
-  const [completedIds, setCompletedIds] = useState<Set<string>>(() =>
-    loadCompletedIds(storageKey),
-  );
+  const [progressState, setProgressState] = useState<{
+    key: string;
+    ids: Set<string>;
+  }>(() => ({ key: storageKey, ids: loadCompletedIds(storageKey) }));
 
-  useEffect(() => {
-    setCompletedIds(loadCompletedIds(storageKey));
-  }, [storageKey]);
+  if (progressState.key !== storageKey) {
+    setProgressState({ key: storageKey, ids: loadCompletedIds(storageKey) });
+  }
+  const completedIds = progressState.ids;
 
   const toggleCompleted = useCallback(
     (nodeId: string) => {
-      setCompletedIds((prev) => {
-        const next = new Set(prev);
-        const shouldMark = !prev.has(nodeId);
+      setProgressState((prev) => {
+        const base =
+          prev.key === storageKey ? prev.ids : loadCompletedIds(storageKey);
+        const next = new Set(base);
+        const shouldMark = !base.has(nodeId);
 
         // Propagate DOWN: mark/unmark this node + all descendants recursively
         const stack = [nodeId];
@@ -65,7 +69,7 @@ export function useGraphProgress(
         } catch {
           // ignore storage quota errors
         }
-        return next;
+        return { key: storageKey, ids: next };
       });
     },
     [storageKey, childrenByParent, nodeById],
